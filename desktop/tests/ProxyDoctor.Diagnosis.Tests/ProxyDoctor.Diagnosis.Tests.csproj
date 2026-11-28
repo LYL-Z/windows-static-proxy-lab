@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!--
+      窗口的单元测试：把纯 ViewModel 的三个源文件直接编译进这个测试程序集，
+      而不是引用 ProxyDoctor.Desktop（WinExe + WPF）。这样测试完全不需要 WPF/STA，
+      而且一旦有人在 ViewModel 里引入 WPF 依赖，这个项目会立刻编译失败。
+      没有把它加进 ProxyDoctor.sln / CI，是因为那需要修改已有文件；合并后建议加进去。
+    -->
+    <Compile Include="..\..\src\ProxyDoctor.Desktop\Diagnosis\IDiagnosisRunner.cs" Link="Linked\IDiagnosisRunner.cs" />
+    <Compile Include="..\..\src\ProxyDoctor.Desktop\Diagnosis\DiagnosisItemViewModel.cs" Link="Linked\DiagnosisItemViewModel.cs" />
+    <Compile Include="..\..\src\ProxyDoctor.Desktop\Diagnosis\DiagnosisViewModel.cs" Link="Linked\DiagnosisViewModel.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <!-- 与桌面项目同一个包、同一个版本；不是新增的第三方依赖。 -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+  </ItemGroup>
+</Project>
