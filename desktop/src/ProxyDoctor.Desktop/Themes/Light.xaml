@@ -1,15 +1,25 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <SolidColorBrush x:Key="App.Background" Color="#F4EFE6" />
-  <SolidColorBrush x:Key="App.Sidebar" Color="#FBF7F1" />
-  <SolidColorBrush x:Key="App.Card" Color="#FFFCF8" />
-  <SolidColorBrush x:Key="App.Ink" Color="#2C261F" />
-  <SolidColorBrush x:Key="App.Muted" Color="#6E6256" />
-  <SolidColorBrush x:Key="App.Line" Color="#E4D8C8" />
-  <SolidColorBrush x:Key="App.Accent" Color="#8C4A32" />
-  <SolidColorBrush x:Key="App.OnAccent" Color="#FFFCF8" />
-  <SolidColorBrush x:Key="App.AccentSoft" Color="#F3E4D8" />
-  <SolidColorBrush x:Key="App.Ok" Color="#0E7A3D" />
-  <SolidColorBrush x:Key="App.Warn" Color="#9A5B00" />
-  <SolidColorBrush x:Key="App.Bad" Color="#B10E1C" />
+  <!--
+    Light theme bundle: the single entry point the application (and any other window) merges.
+
+    This is the stable seam between the theme and the pages:
+      - Primitives.xaml  typography, spacing, shape, motion (theme independent)
+      - Tokens.Light.xaml the frozen colour tokens
+      - Controls.xaml    shared control templates, every brush via DynamicResource
+
+    Switching theme = replace this dictionary with Themes/Dark.xaml. Nothing else changes, and no
+    page or control may hard-code a colour, font family, font size or radius.
+
+    Token contract other windows rely on (see Diagnosis/README.md, section 4):
+      Surface, SurfaceRaised, Border, TextPrimary, TextSecondary, TextTertiary, Brand,
+      Success, Warning, Danger, Unknown  -> Brush
+      FontUi, FontMono                   -> FontFamily
+      RadiusMd                           -> CornerRadius
+  -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Primitives.xaml" />
+    <ResourceDictionary Source="Tokens.Light.xaml" />
+    <ResourceDictionary Source="Controls.xaml" />
+  </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>
