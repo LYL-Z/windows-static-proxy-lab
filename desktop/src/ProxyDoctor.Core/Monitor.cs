@@ -71,3 +71,110 @@ public static class ClientLayers
         return "进程、端口和这次上游请求都有结果。这仍不能证明某个应用已经恢复。";
     }
 }
+
+/// <summary>What the alert aggregator decided for one recorded sample.</summary>
+public sealed record MonitorAlertDecision(
+    bool Notify,
+    int FailuresInWindow,
+    int Suppressed,
+    string Reason);
+
+/// <summary>
+/// Aggregates fault alerts so a burst of failures cannot turn into a notification storm.
+///
+/// Before this, every <see cref="MonitorTransition.NewFailure"/> notified: a path that
+/// fails on every 90 s tick produces a notification every 90 s for as long as it lasts,
+/// and a flapping path produces one per flap.  That is noise, and noise is how a real
+/// alert gets missed.
+///
+/// Policy: the first failure in a window notifies; a *different* failure (a changed kind,
+/// which is new information) notifies too; repeats of a failure that was already reported
+/// are counted and suppressed; and a hard cap bounds how many notifications one window can
+/// emit, so an alternating failure cannot flap the tray either.  Recovery notifies once and
+/// reports how many were suppressed.  Suppression never hides the failures --
+/// <see cref="MonitorAlertDecision"/> carries the window counts and the channel snapshot
+/// still shows the real state.
+/// </summary>
+public sealed class MonitorAlertAggregator
+{
+    public static readonly TimeSpan DefaultWindow = TimeSpan.FromMinutes(5);
+    public const int DefaultMaxNotificationsPerWindow = 3;
+
+    private readonly object _gate = new();
+    private readonly Dictionary<string, Window> _windows = new(StringComparer.Ordinal);
+    private readonly TimeSpan _window;
+    private readonly int _maxNotifications;
+
+    public MonitorAlertAggregator() : this(DefaultWindow, DefaultMaxNotificationsPerWindow) { }
+
+    public MonitorAlertAggregator(TimeSpan window, int maxNotificationsPerWindow = DefaultMaxNotificationsPerWindow)
+    {
+        if (window <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(window));
+        if (maxNotificationsPerWindow < 1) throw new ArgumentOutOfRangeException(nameof(maxNotificationsPerWindow));
+        _window = window;
+        _maxNotifications = maxNotificationsPerWindow;
+    }
+
+    public MonitorAlertDecision Observe(string channelId, MonitorTransition transition, string? failure, DateTimeOffset at)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(channelId);
+        lock (_gate)
+        {
+            if (!_windows.TryGetValue(channelId, out var window)) _windows[channelId] = window = new Window(at);
+            if (at - window.StartedAt > _window) window.Reset(at);
+
+            switch (transition)
+            {
+                case MonitorTransition.NewFailure:
+                case MonitorTransition.RepeatFailure:
+                    window.Failures++;
+                    var different = failure is not null &&
+                                    !string.Equals(failure, window.LastNotifiedFailure, StringComparison.Ordinal);
+                    var capReached = window.Notifications >= _maxNotifications;
+                    if ((!window.Notified || different) && !capReached)
+                    {
+                        window.Notified = true;
+                        window.Notifications++;
+                        window.LastNotifiedFailure = failure;
+                        return new MonitorAlertDecision(true, window.Failures, window.Suppressed,
+                            window.Notifications == 1 ? "first failure in this window" : "a different failure appeared in this window");
+                    }
+                    window.Suppressed++;
+                    return new MonitorAlertDecision(false, window.Failures, window.Suppressed,
+                        capReached ? "notification cap reached in this window" : "failure already reported in this window");
+
+                case MonitorTransition.Recovered:
+                    var failures = window.Failures;
+                    var suppressed = window.Suppressed;
+                    var wasNotified = window.Notified;
+                    window.Reset(at);
+                    return wasNotified
+                        ? new MonitorAlertDecision(true, failures, suppressed, "recovered after a reported failure")
+                        : new MonitorAlertDecision(false, failures, suppressed, "recovered without a reported failure");
+
+                default:
+                    return new MonitorAlertDecision(false, window.Failures, window.Suppressed, "no transition");
+            }
+        }
+    }
+
+    private sealed class Window(DateTimeOffset startedAt)
+    {
+        public DateTimeOffset StartedAt { get; private set; } = startedAt;
+        public int Failures { get; set; }
+        public int Suppressed { get; set; }
+        public int Notifications { get; set; }
+        public bool Notified { get; set; }
+        public string? LastNotifiedFailure { get; set; }
+
+        public void Reset(DateTimeOffset at)
+        {
+            StartedAt = at;
+            Failures = 0;
+            Suppressed = 0;
+            Notifications = 0;
+            Notified = false;
+            LastNotifiedFailure = null;
+        }
+    }
+}
