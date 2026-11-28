@@ -7,11 +7,37 @@ using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ProxyDoctor;
+using ProxyDoctor.Desktop.Instruments;
 
 namespace ProxyDoctor.Desktop;
 
 public partial class ShellViewModel : ObservableObject
 {
+    public ShellViewModel()
+    {
+        Instrument = new InstrumentPanelViewModel();
+    }
+
+    /// <summary>
+    /// The instrument panel. Presentation only: it reads the real diagnosis, it never decides
+    /// anything about the machine and it has no path to a writer.
+    /// </summary>
+    public InstrumentPanelViewModel Instrument { get; }
+
+    /// <summary>
+    /// Verification-only probe target (<c>--fault-target</c>). Forwarded to the instrument's
+    /// reachability group so the fail rendering can be captured from a request that really failed.
+    /// </summary>
+    public string? FaultTarget { get; set; }
+
+    /// <summary>Verification-only (<c>--offline-areas</c>): leave the network groups unmeasured.</summary>
+    public bool SkipNetworkProbes { get; set; }
+
+    /// <summary>Incremented by the one-second monitor tick; used to prove monitoring survives minimising.</summary>
+    public int MonitorTicks => Volatile.Read(ref _monitorTicks);
+
+    private int _monitorTicks;
+
     [ObservableProperty] private string _section = "overview";
     [ObservableProperty] private bool _dark;
     [ObservableProperty] private bool _demo;
@@ -203,6 +229,7 @@ public partial class ShellViewModel : ObservableObject
 
     private async void RefreshMonitor(object? sender, EventArgs e)
     {
+        Interlocked.Increment(ref _monitorTicks);
         RenderChannels();
         if (Paused || Demo || Busy || Volatile.Read(ref _monitorStarted) != 1 ||
             Interlocked.Exchange(ref _networkChangePending, 0) == 0) return;
@@ -276,22 +303,39 @@ public partial class ShellViewModel : ObservableObject
             var watch = Stopwatch.StartNew();
             var report = demo ? DiagnosticEngine.Demo() : await Task.Run(() => DiagnosticEngine.ReadLocal(), _monitorStop.Token);
             var localLatency = watch.Elapsed;
-            var checks = demo ? Array.Empty<CheckResult>() :
-                await Task.Run(() => CheckRunner.RunAll(_monitorStop.Token), _monitorStop.Token);
             if (!SampleGate.Accept(seen, Volatile.Read(ref _epoch), false, false) || Demo != demo) return;
             Apply(report, replaceRemote: true);
-            ReplaceChecks(checks);
-            if (!Demo)
+            if (demo)
             {
-                Probes = string.Join("\n", checks.Where(item => item.Id is "https" or "claude-status" or "dns" or "doh")
-                    .Select(item => item.Name + "  " + item.Detail));
-                Capabilities = string.Join("\n", checks.Select(item => item.State + "  " + item.Name + "：" + item.Detail));
-                var https = checks.FirstOrDefault(item => item.Id == "https");
-                if (https is not null && https.Elapsed is { } elapsed) NoteHttps(https, elapsed);
-                NoteLocal(report, localLatency);
-                Record(MonitorEngine.ProtocolChannelId, new MonitorSample(EvidenceState.Partial,
-                    "协议样本请逐项查看。", null, watch.Elapsed - localLatency), DateTimeOffset.Now);
+                // Demo mode is fixed sample data, so the instrument deliberately does NOT run:
+                // a fabricated ten-group run would be indistinguishable from a real verdict.
+                ReplaceChecks(Array.Empty<CheckResult>());
+                return;
             }
+
+            // The instrument owns the progressive ten-group run; the flat check list is refreshed
+            // from the same probe cache afterwards, so both views describe one measurement.
+            Instrument.FaultTarget = FaultTarget;
+            Instrument.SkipNetworkProbes = SkipNetworkProbes;
+            var reading = await Instrument.RunAsync();
+            if (reading.Outcome == Instruments.RunOutcome.Cancelled)
+            {
+                // A cancelled run keeps the previous check list: re-probing after the person asked
+                // to stop would be the opposite of what the cancel button promised.
+                PersistEvent("检测已被用户取消。");
+                return;
+            }
+            if (!SampleGate.Accept(seen, Volatile.Read(ref _epoch), false, false)) return;
+            var checks = await Task.Run(() => CheckRunner.RunAll(_monitorStop.Token), _monitorStop.Token);
+            ReplaceChecks(checks);
+            Probes = string.Join("\n", checks.Where(item => item.Id is "https" or "claude-status" or "dns" or "doh")
+                .Select(item => item.Name + "  " + item.Detail));
+            Capabilities = string.Join("\n", checks.Select(item => item.State + "  " + item.Name + "：" + item.Detail));
+            var https = checks.FirstOrDefault(item => item.Id == "https");
+            if (https is not null && https.Elapsed is { } elapsed) NoteHttps(https, elapsed);
+            NoteLocal(report, localLatency);
+            Record(MonitorEngine.ProtocolChannelId, new MonitorSample(EvidenceState.Partial,
+                "协议样本请逐项查看。", null, watch.Elapsed - localLatency), DateTimeOffset.Now);
         }
         catch (Exception ex)
         {
