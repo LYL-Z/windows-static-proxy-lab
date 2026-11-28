@@ -108,33 +108,12 @@ $targets = @(
 # ------------------------------------------------------------------ statistics
 
 function Get-PerfStats {
-    # Nearest-rank percentile (same rule as the contract) plus spread.
+    # Thin forwarding only.  The percentile rule, the spread and every statistic live in
+    # diag-contract.ps1 (Get-DiagPerfStats); this file keeps no local copy, so a fix there
+    # cannot diverge from the numbers printed here.  The returned shape is the same one the
+    # previous local implementation produced (n/p50/p95/min/max/stdev/spreadPct), plus jitter.
     param([double[]]$Values)
-    $s = @($Values | Where-Object { $null -ne $_ } | Sort-Object)
-    if ($s.Count -eq 0) {
-        return [ordered]@{ n = 0; p50 = $null; p95 = $null; min = $null; max = $null; stdev = $null; spreadPct = $null }
-    }
-    $mean = ($s | Measure-Object -Average).Average
-    $var = 0.0
-    if ($s.Count -gt 1) {
-        foreach ($v in $s) { $var += [Math]::Pow(($v - $mean), 2) }
-        $var = $var / ($s.Count - 1)
-    }
-    $p50 = Get-DiagPercentileMs -Values $s -Quantile 0.5
-    $p95 = Get-DiagPercentileMs -Values $s -Quantile 0.95
-    $spread = $null
-    if ($p50 -and $p50 -gt 0 -and $null -ne $p95) {
-        $spread = [Math]::Round(100.0 * ($p95 - $p50) / $p50, 0)
-    }
-    return [ordered]@{
-        n        = $s.Count
-        p50      = $p50
-        p95      = $p95
-        min      = [Math]::Round($s[0] * 1000, 0)
-        max      = [Math]::Round($s[$s.Count - 1] * 1000, 0)
-        stdev    = [Math]::Round([Math]::Sqrt($var) * 1000, 0)
-        spreadPct = $spread
-    }
+    return Get-DiagPerfStats -Values $Values
 }
 
 function Get-PerfEgressIp {
@@ -391,6 +370,8 @@ function Invoke-PerfCurlVariant {
         [string[]]$ExtraArgs = @(),
         [int]$TimeoutSec = 15
     )
+    # Additive accounting, same unit as Get-DiagProbeCount: one curl child per invocation.
+    $script:PerfVariantCount = [int]$script:PerfVariantCount + 1
     $fmt = 'code=%{http_code};dns=%{time_namelookup};conn=%{time_connect};tls=%{time_appconnect};ttfb=%{time_starttransfer};total=%{time_total};dl=%{size_download};httpv=%{http_version}'
     $cargs = @('-sS', '-m', "$TimeoutSec", '-o', 'NUL', '-w', ($fmt + '\n'))
     if ($ProxyArg) { $cargs += @('-x', $ProxyArg, '--noproxy=') } else { $cargs += @('--noproxy', '*') }
@@ -512,6 +493,10 @@ function Get-PerfDnsTiming {
 $startedAt = [datetimeoffset]::Now
 $measurements = @()
 $rawCells = @()
+# Every probe result collected by the matrix, for the run-level perf block.
+$matrixProbes = @()
+# Curl children started by the protocol/reuse extras (Invoke-PerfCurlVariant).
+$script:PerfVariantCount = 0
 
 Write-Host ''
 Write-Host ('  SEGMENTED LATENCY BASELINE   paths={0}   samples/cell={1}   sleep={2}s' -f ($Paths -join ','), $Samples, $SleepSeconds) -ForegroundColor Cyan
@@ -564,6 +549,10 @@ foreach ($pathKey in $Paths) {
         $egress = $null
         foreach ($r in $okRuns) { $e = Get-PerfEgressIp $r.body; if ($e) { $egress = $e; break } }
 
+        # Contract perf block for this cell, produced by the shared function.
+        $cellPerf = New-DiagPerfSummary -Probes $runs -Channel 'perf-report-cell' -Via $pathKey `
+            -Targets @($t.label) -RetryPolicy 'none'
+
         $cell = [pscustomobject][ordered]@{
             path        = $pathKey
             pathLabel   = $def.label
@@ -591,8 +580,10 @@ foreach ($pathKey in $Paths) {
             download    = $dlStats
             throughputKBsP50 = $thrP50
             err         = if ($firstBad) { Get-PerfCleanErr $firstBad.err } else { '' }
+            perf        = $cellPerf
         }
         $measurements += $cell
+        $matrixProbes += @($runs)
         Write-Host ('  {0,-7} {1,-16} pass={2}/{3} p50={4,6}ms p95={5,6}ms setup={6,6}ms wait={7,5}ms thr={8,6}KB/s egress={9}' -f `
                 $pathKey, $t.label, $cell.pass, $cell.samples, $cell.total.p50, $cell.total.p95, $cell.setupMs.p50, $cell.waitMs.p50,
             $cell.throughputKBsP50, $(if ($egress) { $egress } else { '-' }))
@@ -785,6 +776,12 @@ $unknowns = @(
     'packet loss and retransmission (needs packet capture, out of scope for a read-only timing tool)'
 )
 
+# Run-level perf block: every matrix probe, rendered by the shared contract function.
+# It carries firstFailureRate and retrySuccessRate as separate fields; this report never
+# retries, so retrySuccessRate is null and cannot be confused with a post-retry rate.
+$overallPerf = New-DiagPerfSummary -Probes $matrixProbes -Channel 'perf-report-matrix' `
+    -Via 'mixed (DIRECT/7897/11119)' -Targets @($targets | ForEach-Object { $_.label }) -RetryPolicy 'none'
+
 $result = [ordered]@{
     observedAt   = $startedAt.ToString('o')
     finishedAt   = [datetimeoffset]::Now.ToString('o')
@@ -800,6 +797,15 @@ $result = [ordered]@{
     egressByPath = $egressByPath
     chainDelta   = @($chainDelta)
     extras       = $extras
+    perf         = $overallPerf
+    perfConnections = [ordered]@{
+        probeInvocations   = (Get-DiagProbeCount)
+        variantInvocations = [int]$script:PerfVariantCount
+        curlChildren       = (Get-DiagProbeCount) + [int]$script:PerfVariantCount
+        basis              = 'one curl child per invocation (Invoke-DiagProbe / Invoke-PerfCurlVariant); curl does not share a connection between processes, so each child opens at least one fresh TCP connection. This is a measured invocation count, not an estimate of sockets.'
+        retries            = 0
+        retryNote          = 'this report retries nothing: retrySuccessRate is null in every perf block, so first-attempt failure is never mixed with post-retry success'
+    }
     summary      = [ordered]@{
         pass      = [int]$pass
         fail      = [int]$fail
@@ -880,6 +886,14 @@ else {
     }
     $c = if ($exitCode -eq 0) { 'Green' } elseif ($exitCode -eq 2) { 'Yellow' } else { 'Red' }
     Write-Host ''
+    Write-Host ('  perf         : samples={0} success={1} failure={2} firstFailureRate={3}% retrySuccessRate={4} p50={5}ms p95={6}ms jitter={7}%' -f `
+            $overallPerf.samples, $overallPerf.success, $overallPerf.failure, $overallPerf.firstFailureRate, $(if ($null -eq $overallPerf.retrySuccessRate) { 'n/a' } else { "$($overallPerf.retrySuccessRate)%" }),
+        $overallPerf.total.p50, $overallPerf.total.p95, $overallPerf.jitter) -ForegroundColor DarkGray
+    Write-Host ('  connections  : curl children={0} (probes={1} + variants={2}); one fresh connection each, no retries' -f `
+            ($result.perfConnections.curlChildren), $result.perfConnections.probeInvocations, $result.perfConnections.variantInvocations) -ForegroundColor DarkGray
+    if ($overallPerf.errorKinds.Count -gt 0) {
+        Write-Host ('  error kinds  : {0}' -f (($overallPerf.errorKinds.Keys | ForEach-Object { '{0}={1}' -f $_, $overallPerf.errorKinds[$_] }) -join ' ')) -ForegroundColor DarkGray
+    }
     if ($SkipMatrix) {
         Write-Host ('  RESULT extras-only (matrix skipped)  exit={0}' -f $exitCode) -ForegroundColor Yellow
     }

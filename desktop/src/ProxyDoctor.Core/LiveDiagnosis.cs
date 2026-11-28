@@ -8,7 +8,27 @@ public sealed record ListenerFact(int Port, string ProcessName, bool Loopback)
     public bool Ipv4 { get; init; } = true;
 }
 
-public sealed record ProbeFact(string Target, int? StatusCode, long ElapsedMs, string? Error, string PathLabel);
+public sealed record ProbeFact(string Target, int? StatusCode, long ElapsedMs, string? Error, string PathLabel)
+{
+    /// <summary>
+    /// Classification of <see cref="Error"/> (null on success).  Additive: <see cref="Error"/>
+    /// keeps the exception type name every existing caller and report already shows.
+    /// </summary>
+    public string? ErrorKind { get; init; }
+
+    /// <summary>How many attempts this sample cost (1 when the first attempt produced the evidence).</summary>
+    public int Attempts { get; init; } = 1;
+
+    /// <summary>True when the sample came from a request another caller had already started.</summary>
+    public bool Shared { get; init; }
+
+    /// <summary>
+    /// When the network exchange behind this fact actually happened.  It differs from the
+    /// time the fact was read when the evidence came from the cache inside its TTL, which is
+    /// what stops cached evidence from being reported with a fresh timestamp.
+    /// </summary>
+    public DateTimeOffset? SampledAt { get; init; }
+}
 
 public sealed record CapabilityFact(string Name, EvidenceState State, string Detail);
 
@@ -239,26 +259,24 @@ public sealed record RawListeners(IReadOnlyList<(int Port, string ProcessName, b
 
 public static class HttpsProbe
 {
+    /// <summary>The probe path this class always used: the system proxy.</summary>
+    public const string Via = "system-proxy";
+
     public static async Task<IReadOnlyList<ProbeFact>> SampleAsync(CancellationToken cancellationToken)
     {
         string[] targets = ["https://www.baidu.com", "https://github.com"];
-        var results = new List<ProbeFact>();
-        using var client = new HttpClient(new SocketsHttpHandler { UseProxy = true, Proxy = HttpClient.DefaultProxy })
-        {
-            Timeout = TimeSpan.FromSeconds(12)
-        };
+        var results = new List<ProbeFact>(targets.Length);
+        // One shared pool for the process; discard it when the proxy selection changed,
+        // because pooled sockets are bound to the old proxy endpoint.
+        ProbeTransport.Shared.RefreshForProxyState();
         foreach (var target in targets)
         {
-            var watch = Stopwatch.StartNew();
-            try
-            {
-                using var response = await client.GetAsync(target, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-                results.Add(new ProbeFact(target, (int)response.StatusCode, watch.ElapsedMilliseconds, null, "HttpClient 默认代理"));
-            }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
-            {
-                results.Add(new ProbeFact(target, null, watch.ElapsedMilliseconds, ex.GetType().Name, "HttpClient 默认代理"));
-            }
+            // Headers only: the evidence has always been "did the request get a status",
+            // and downloading a page body would change what the measured latency means.
+            var result = await ProbeScheduler.Shared.RunAsync(
+                new ProbeRequest(target, Via, ProbeDeadlines.Default.Https, HttpCompletionOption.ResponseHeadersRead),
+                cancellationToken);
+            results.Add(result.ToProbeFact("HttpClient 默认代理"));
         }
         return results;
     }
