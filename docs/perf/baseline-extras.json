@@ -1,0 +1,546 @@
+﻿{
+    "observedAt":  "2026-11-28T06:20:28.1966073-08:00",
+    "finishedAt":  "2026-11-28T06:21:40.5294758-08:00",
+    "tool":  "perf-report.ps1",
+    "readOnly":  true,
+    "contract":  {
+                     "name":  "cab-diag-contract",
+                     "version":  2,
+                     "transportKinds":  [
+                                            "OK",
+                                            "DNS_FAIL",
+                                            "CONNECT_REFUSED",
+                                            "TIMEOUT",
+                                            "TLS_FAIL",
+                                            "EMPTY_REPLY",
+                                            "RECV_FAIL",
+                                            "CERT_FAIL",
+                                            "OTHER"
+                                        ],
+                     "states":  [
+                                    "MEASURED",
+                                    "SKIPPED_NO_CONSENT",
+                                    "NOT_APPLICABLE"
+                                ],
+                     "exitCodes":  {
+                                       "allPass":  0,
+                                       "partial":  2,
+                                       "unusable":  3
+                                   },
+                     "fields":  [
+                                    "target",
+                                    "via",
+                                    "proxy",
+                                    "transport",
+                                    "httpStatus",
+                                    "ok",
+                                    "state",
+                                    "rc",
+                                    "metrics",
+                                    "err",
+                                    "body"
+                                ],
+                     "bodyCapture":  "opt-in via Invoke-DiagProbe -CaptureBody; .body is $null unless requested (v2)"
+                 },
+    "targets":  [
+                    {
+                        "label":  "cloudflare-trace",
+                        "class":  "FOREIGN",
+                        "url":  "https://www.cloudflare.com/cdn-cgi/trace"
+                    },
+                    {
+                        "label":  "ipify",
+                        "class":  "FOREIGN",
+                        "url":  "https://api.ipify.org"
+                    },
+                    {
+                        "label":  "baidu",
+                        "class":  "DOMESTIC",
+                        "url":  "https://www.baidu.com"
+                    },
+                    {
+                        "label":  "ipinfo-ip",
+                        "class":  "EGRESS-ECHO",
+                        "url":  "https://ipinfo.io/ip"
+                    },
+                    {
+                        "label":  "github",
+                        "class":  "FOREIGN-HEAVY",
+                        "url":  "https://github.com"
+                    }
+                ],
+    "pathsPlanned":  [
+                         "DIRECT",
+                         "7897",
+                         "11119"
+                     ],
+    "expectedEgress":  "72.245.197.103",
+    "systemProxyNote":  "curl ignores the Windows system proxy; only rows with via=PROXY went through an explicit -x hop. A browser follows the system proxy, so 7897 is the browser path.",
+    "env":  {
+                "capturedAt":  "2026-11-28T06:21:34.4181610-08:00",
+                "host":  "老黄之友",
+                "systemProxy":  {
+                                    "enabled":  true,
+                                    "serverMasked":  "http://127.0.0.1:7897",
+                                    "autoConfig":  "",
+                                    "note":  "curl does not read this value; a browser does"
+                                },
+                "routes":  {
+                               "defaultRoutes":  [
+                                                     {
+                                                         "interfaceIndex":  12,
+                                                         "interfaceAlias":  "utun119",
+                                                         "description":  "sing-tun Tunnel",
+                                                         "nextHop":  "10.99.0.2",
+                                                         "routeMetric":  0,
+                                                         "interfaceMetric":  0,
+                                                         "totalMetric":  0,
+                                                         "tunnelLike":  true
+                                                     },
+                                                     {
+                                                         "interfaceIndex":  7,
+                                                         "interfaceAlias":  "WLAN",
+                                                         "description":  "Killer(TM) Wi-Fi 7 BE1750x 320MHz Wireless Network Adapter (BE200NGW)",
+                                                         "nextHop":  "10.133.167.254",
+                                                         "routeMetric":  0,
+                                                         "interfaceMetric":  45,
+                                                         "totalMetric":  45,
+                                                         "tunnelLike":  false
+                                                     }
+                                                 ],
+                               "winner":  {
+                                              "interfaceIndex":  12,
+                                              "interfaceAlias":  "utun119",
+                                              "description":  "sing-tun Tunnel",
+                                              "nextHop":  "10.99.0.2",
+                                              "routeMetric":  0,
+                                              "interfaceMetric":  0,
+                                              "totalMetric":  0,
+                                              "tunnelLike":  true
+                                          },
+                               "winnerIsTunnel":  true,
+                               "explanation":  "every external IPv4 destination is routed into utun119 (description \"sing-tun Tunnel\", metric 0); DIRECT is therefore a tunnelled path, not a raw NIC path"
+                           },
+                "stack":  {
+                              "processes":  [
+                                                {
+                                                    "pid":  12908,
+                                                    "name":  "clash-verge",
+                                                    "wsMb":  28.8,
+                                                    "privateMb":  15.5,
+                                                    "cpuSec":  174.8,
+                                                    "startedAt":  "2026-11-28T00:55:04.5389844-08:00"
+                                                },
+                                                {
+                                                    "pid":  45380,
+                                                    "name":  "magicspeed",
+                                                    "wsMb":  86.5,
+                                                    "privateMb":  102,
+                                                    "cpuSec":  254,
+                                                    "startedAt":  "2026-11-28T05:43:00.2941661-08:00"
+                                                },
+                                                {
+                                                    "pid":  9276,
+                                                    "name":  "StarSky",
+                                                    "wsMb":  118.1,
+                                                    "privateMb":  140,
+                                                    "cpuSec":  3012.1,
+                                                    "startedAt":  "2026-11-27T21:22:50.0872720-08:00"
+                                                },
+                                                {
+                                                    "pid":  47056,
+                                                    "name":  "verge-mihomo",
+                                                    "wsMb":  40.5,
+                                                    "privateMb":  87,
+                                                    "cpuSec":  169.7,
+                                                    "startedAt":  "2026-11-28T00:55:06.1731170-08:00"
+                                                }
+                                            ],
+                              "listeners":  [
+                                                {
+                                                    "localAddress":  "127.0.0.1",
+                                                    "localPort":  7897,
+                                                    "pid":  47056,
+                                                    "process":  "verge-mihomo"
+                                                },
+                                                {
+                                                    "localAddress":  "127.0.0.1",
+                                                    "localPort":  11119,
+                                                    "pid":  45380,
+                                                    "process":  "magicspeed"
+                                                }
+                                            ]
+                          },
+                "tcp":  {
+                            "total":  1153,
+                            "byState":  [
+                                            {
+                                                "state":  "TimeWait",
+                                                "count":  533
+                                            },
+                                            {
+                                                "state":  "Established",
+                                                "count":  292
+                                            },
+                                            {
+                                                "state":  "Bound",
+                                                "count":  239
+                                            },
+                                            {
+                                                "state":  "Listen",
+                                                "count":  67
+                                            },
+                                            {
+                                                "state":  "CloseWait",
+                                                "count":  16
+                                            },
+                                            {
+                                                "state":  "FinWait2",
+                                                "count":  4
+                                            },
+                                            {
+                                                "state":  "SynSent",
+                                                "count":  2
+                                            }
+                                        ],
+                            "byProcess":  [
+                                              {
+                                                  "pid":  0,
+                                                  "process":  "Idle",
+                                                  "count":  533
+                                              },
+                                              {
+                                                  "pid":  45380,
+                                                  "process":  "magicspeed",
+                                                  "count":  163
+                                              },
+                                              {
+                                                  "pid":  47056,
+                                                  "process":  "verge-mihomo",
+                                                  "count":  150
+                                              },
+                                              {
+                                                  "pid":  37144,
+                                                  "process":  "chrome",
+                                                  "count":  28
+                                              },
+                                              {
+                                                  "pid":  3024,
+                                                  "process":  "Doubao",
+                                                  "count":  28
+                                              },
+                                              {
+                                                  "pid":  53292,
+                                                  "process":  "wpscloudsvr",
+                                                  "count":  15
+                                              },
+                                              {
+                                                  "pid":  9276,
+                                                  "process":  "StarSky",
+                                                  "count":  15
+                                              },
+                                              {
+                                                  "pid":  7240,
+                                                  "process":  "Doubao",
+                                                  "count":  14
+                                              }
+                                          ],
+                            "note":  "a large TimeWait/Established count on the proxy process means high connection churn: every new connection re-pays the chain setup"
+                        },
+                "clash":  {
+                              "path":  "clash-verge.yaml (runtime config)",
+                              "readable":  true,
+                              "mode":  "rule",
+                              "mixedPort":  "7897",
+                              "ipv6":  "true",
+                              "tunEnable":  "false",
+                              "ruleCount":  2,
+                              "headRules":  [
+                                                "GEOIP,CN,DIRECT",
+                                                "MATCH,PROXY"
+                                            ],
+                              "proxies":  [
+                                              {
+                                                  "name":  "STAR-FIRSTHOP",
+                                                  "type":  "http",
+                                                  "server":  "127.0.0.1",
+                                                  "port":  "11119",
+                                                  "dialerProxy":  null
+                                              },
+                                              {
+                                                  "name":  "US-WA-SOCKS5",
+                                                  "type":  "socks5",
+                                                  "server":  "72.245.197.103",
+                                                  "port":  "9506",
+                                                  "dialerProxy":  "STAR-FIRSTHOP"
+                                              }
+                                          ],
+                              "tcpConcurrent":  "true",
+                              "unifiedDelay":  "true",
+                              "note":  "credential lines are skipped, never parsed"
+                          },
+                "mihomo":  "curl 8.23.0 (Windows) libcurl/8.23.0 Schannel zlib/1.3.2 WinIDN WinLDAP",
+                "curl":  "curl 8.23.0 (Windows) libcurl/8.23.0 Schannel zlib/1.3.2 WinIDN WinLDAP"
+            },
+    "matrix":  [
+
+               ],
+    "egressByPath":  {
+
+                     },
+    "chainDelta":  [
+
+                   ],
+    "extras":  {
+                   "skipped":  false,
+                   "mtu":  {
+                               "interfaceMtu":  {
+                                                    "connected":  [
+                                                                      {
+                                                                          "interfaceIndex":  56,
+                                                                          "alias":  "vEthernet (WSL (Hyper-V firewall))",
+                                                                          "mtu":  1500,
+                                                                          "metric":  5000
+                                                                      },
+                                                                      {
+                                                                          "interfaceIndex":  7,
+                                                                          "alias":  "WLAN",
+                                                                          "mtu":  1500,
+                                                                          "metric":  50
+                                                                      },
+                                                                      {
+                                                                          "interfaceIndex":  12,
+                                                                          "alias":  "utun119",
+                                                                          "mtu":  9000,
+                                                                          "metric":  0
+                                                                      },
+                                                                      {
+                                                                          "interfaceIndex":  1,
+                                                                          "alias":  "Loopback Pseudo-Interface 1",
+                                                                          "mtu":  4294967295,
+                                                                          "metric":  75
+                                                                      }
+                                                                  ],
+                                                    "oversized":  [
+                                                                      {
+                                                                          "interfaceIndex":  12,
+                                                                          "alias":  "utun119",
+                                                                          "mtu":  9000,
+                                                                          "metric":  0
+                                                                      },
+                                                                      {
+                                                                          "interfaceIndex":  1,
+                                                                          "alias":  "Loopback Pseudo-Interface 1",
+                                                                          "mtu":  4294967295,
+                                                                          "metric":  75
+                                                                      }
+                                                                  ],
+                                                    "note":  "an interface MTU above the path MTU only works while PMTUD succeeds; ICMP filtering turns large packets into stalls, not errors"
+                                                },
+                               "probes":  [
+                                              {
+                                                  "address":  "1.1.1.1",
+                                                  "maxDfPayload":  8972,
+                                                  "pathMtuLowerBound":  9000,
+                                                  "verdict":  "PATH_MTU_AT_LEAST_9000",
+                                                  "detail":  [
+                                                                 {
+                                                                     "size":  1400,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  1450,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  1472,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  1500,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  4000,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  8972,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 }
+                                                             ],
+                                                  "note":  "ICMP may be filtered end to end; a missing answer is UNKNOWN, not a pass"
+                                              },
+                                              {
+                                                  "address":  "223.5.5.5",
+                                                  "maxDfPayload":  8972,
+                                                  "pathMtuLowerBound":  9000,
+                                                  "verdict":  "PATH_MTU_AT_LEAST_9000",
+                                                  "detail":  [
+                                                                 {
+                                                                     "size":  1400,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  1450,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  1472,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  1500,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  4000,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  8972,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 }
+                                                             ],
+                                                  "note":  "ICMP may be filtered end to end; a missing answer is UNKNOWN, not a pass"
+                                              }
+                                          ]
+                           },
+                   "dns":  [
+                               {
+                                   "host":  "www.cloudflare.com",
+                                   "samples":  5,
+                                   "p50ms":  3,
+                                   "maxMs":  788,
+                                   "stdevMs":  351,
+                                   "addresses":  [
+                                                     "104.16.124.96",
+                                                     "104.16.123.96"
+                                                 ],
+                                   "note":  "first query may be the only cold one; later samples are cache hits, so p50 understates a cold lookup"
+                               },
+                               {
+                                   "host":  "api.ipify.org",
+                                   "samples":  5,
+                                   "p50ms":  3,
+                                   "maxMs":  4,
+                                   "stdevMs":  0,
+                                   "addresses":  [
+                                                     "172.67.74.152",
+                                                     "104.26.13.205",
+                                                     "104.26.12.205"
+                                                 ],
+                                   "note":  "first query may be the only cold one; later samples are cache hits, so p50 understates a cold lookup"
+                               },
+                               {
+                                   "host":  "www.baidu.com",
+                                   "samples":  5,
+                                   "p50ms":  4,
+                                   "maxMs":  50,
+                                   "stdevMs":  21,
+                                   "addresses":  [
+                                                     "157.148.69.186",
+                                                     "157.148.69.151"
+                                                 ],
+                                   "note":  "first query may be the only cold one; later samples are cache hits, so p50 understates a cold lookup"
+                               },
+                               {
+                                   "host":  "github.com",
+                                   "samples":  5,
+                                   "p50ms":  3,
+                                   "maxMs":  890,
+                                   "stdevMs":  397,
+                                   "addresses":  [
+                                                     "20.172.24.160"
+                                                 ],
+                                   "note":  "first query may be the only cold one; later samples are cache hits, so p50 understates a cold lookup"
+                               }
+                           ],
+                   "protocol":  [
+                                    {
+                                        "mode":  "http2-vs-http1.1",
+                                        "supported":  false,
+                                        "httpVersion":  "",
+                                        "p50Ms":  null,
+                                        "p95Ms":  null,
+                                        "n":  0,
+                                        "verdict":  "UNKNOWN_CLIENT_HAS_NO_HTTP2",
+                                        "note":  "this curl build has no HTTP2 feature, so no h2 sample exists; a browser speaking h2 to the same origin is NOT measurable with this tool",
+                                        "err":  ""
+                                    }
+                                ],
+                   "chainHttpOnly":  [
+                                         {
+                                             "path":  "7897",
+                                             "samples":  3,
+                                             "connectP50":  2,
+                                             "ttfbP50":  5122,
+                                             "ttfbP95":  5981
+                                         },
+                                         {
+                                             "path":  "11119",
+                                             "samples":  3,
+                                             "connectP50":  2,
+                                             "ttfbP50":  1141,
+                                             "ttfbP95":  2433
+                                         },
+                                         {
+                                             "path":  "DIRECT",
+                                             "samples":  3,
+                                             "connectP50":  25,
+                                             "ttfbP50":  2014,
+                                             "ttfbP95":  2073
+                                         }
+                                     ],
+                   "reuse":  {
+                                 "sameOrigin":  "www.cloudflare.com x2 in one invocation via 7897",
+                                 "httpVersion":  "0,1.1",
+                                 "n":  3,
+                                 "firstP50Ms":  4129,
+                                 "secondP50Ms":  3522,
+                                 "pairTotalP50Ms":  6794,
+                                 "separate2xP50Ms":  null,
+                                 "savedPerPairMs":  null,
+                                 "note":  "a browser reuses one connection per origin for many requests, so this pair saving is the per-request benefit already available without any config change"
+                             }
+               },
+    "summary":  {
+                    "pass":  0,
+                    "fail":  0,
+                    "passRate":  0,
+                    "exitCode":  2
+                },
+    "unknowns":  [
+                     "first-hop node (StarSky/magicspeed upstream) internal latency: only its local intake is observable, not its own handshake/RTT decomposition",
+                     "static SOCKS5 server (72.245.197.103) RTT and load: measured only as part of appconnect, never isolated",
+                     "server-side time (origin processing, CDN edge selection, TCP congestion control of the exit)",
+                     "Wi-Fi link quality and the ISP access network beyond the local default route",
+                     "browser-side cost (renderer, extension, QUIC, per-origin connection pool) - this probe is not a browser",
+                     "UDP/QUIC behaviour: not tested here (see webrtc-probe.ps1)",
+                     "packet loss and retransmission (needs packet capture, out of scope for a read-only timing tool)"
+                 ]
+}
