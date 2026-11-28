@@ -1,0 +1,307 @@
+# CAB desktop — direction D verification evidence
+# Generated 2026-11-28 08:08 from the Release build of desktop/src/ProxyDoctor.Desktop.
+# Each block is the verbatim output of a switch, so the numbers in DESIGN-SYSTEM.md are reproducible.
+
+## --print-tokens tokens.txt
+# CAB palette — derived from OKLCH, printed from Themes/Palette.cs
+# role            light      dark       | light okLCH             | contrast on Surface
+Surface          #F7F4F0  #14100C  | okLCH(0.968 0.006 62.0)  | 1.00:1 light / 1.00:1 dark
+SurfaceRaised    #FEFBF9  #1F1A15  | okLCH(0.990 0.004 62.0)  | 1.06:1 light / 1.10:1 dark
+SurfaceSunken    #F1ECE7  #0C0806  | okLCH(0.945 0.008 62.0)  | 1.07:1 light / 1.05:1 dark
+SurfaceHover     #F6F0EA  #2A231E  | okLCH(0.958 0.010 62.0)  | 1.03:1 light / 1.22:1 dark
+Border           #E5DED9  #352F2A  | okLCH(0.905 0.010 62.0)  | 1.21:1 light / 1.43:1 dark
+BorderStrong     #D2CBC4  #4C453F  | okLCH(0.845 0.012 62.0)  | 1.46:1 light / 2.01:1 dark
+TextPrimary      #1E1712  #F4F0ED  | okLCH(0.212 0.014 62.0)  | 16.14:1 light / 16.71:1 dark
+TextSecondary    #504842  #BCB5B0  | okLCH(0.408 0.014 62.0)  | 8.16:1 light / 9.35:1 dark
+TextTertiary     #6F6761  #8D8680  | okLCH(0.520 0.014 62.0)  | 5.06:1 light / 5.28:1 dark
+Brand            #994F31  #D58966  | okLCH(0.512 0.108 42.0)  | 5.45:1 light / 6.85:1 dark
+BrandHover       #AC6346  #E79D7B  | okLCH(0.575 0.104 42.0)  | 4.14:1 light / 8.57:1 dark
+BrandPressed     #8A4428  #BF7858  | okLCH(0.470 0.104 42.0)  | 6.52:1 light / 5.45:1 dark
+OnBrand          #FDF9F6  #1B110C  | okLCH(0.985 0.006 62.0)  | 1.05:1 light / 1.02:1 dark
+BrandSoft        #FFE9E1  #312018  | okLCH(0.950 0.026 42.0)  | 1.06:1 light / 1.22:1 dark
+Success          #417354  #82C298  | okLCH(0.512 0.075 155.0)  | 5.03:1 light / 9.12:1 dark
+SuccessSoft      #E5F3E9  #1B281F  | okLCH(0.952 0.020 155.0)  | 1.05:1 light / 1.24:1 dark
+Warning          #915B0E  #F5B977  | okLCH(0.520 0.116 68.0)  | 5.17:1 light / 10.90:1 dark
+WarningSoft      #FDECDA  #302316  | okLCH(0.952 0.030 68.0)  | 1.05:1 light / 1.24:1 dark
+Danger           #A2453D  #E1897F  | okLCH(0.512 0.126 27.0)  | 5.54:1 light / 7.29:1 dark
+DangerSoft       #FFE9E6  #331F1C  | okLCH(0.950 0.028 27.0)  | 1.06:1 light / 1.22:1 dark
+Info             #3C6A98  #84AFDC  | okLCH(0.512 0.090 250.0)  | 5.17:1 light / 8.25:1 dark
+InfoSoft         #E4F0FD  #1C252E  | okLCH(0.950 0.022 250.0)  | 1.05:1 light / 1.22:1 dark
+Unknown          #6F6761  #938A84  | okLCH(0.520 0.014 62.0)  | 5.06:1 light / 5.60:1 dark
+UnknownSoft      #F0EAE4  #241F1A  | okLCH(0.940 0.010 62.0)  | 1.09:1 light / 1.16:1 dark
+Unsupported      #6F608C  #B0A3CC  | okLCH(0.520 0.070 300.0)  | 5.14:1 light / 8.08:1 dark
+UnsupportedSoft  #F0ECFA  #26222D  | okLCH(0.950 0.020 300.0)  | 1.06:1 light / 1.22:1 dark
+Skipped          #6C6560  #928B85  | okLCH(0.512 0.012 62.0)  | 5.22:1 light / 5.64:1 dark
+SkippedSoft      #F1ECE7  #231E1A  | okLCH(0.945 0.008 62.0)  | 1.07:1 light / 1.15:1 dark
+Neutral          #8B8580  #625C58  | okLCH(0.620 0.010 62.0)  | 3.32:1 light / 2.88:1 dark
+ScrollThumb      #DED6D0  #433C36  | okLCH(0.880 0.012 62.0)  | 1.31:1 light / 1.75:1 dark
+ScrollThumbHover #CBC2BB  #5F564F  | okLCH(0.820 0.014 62.0)  | 1.60:1 light / 2.64:1 dark
+
+# WCAG AA checks — body text on the page surface
+TextPrimary            light 16.14:1  dark 16.71:1  AA pass
+TextSecondary          light 8.16:1  dark 9.35:1  AA pass
+TextTertiary/InkFaint  light 5.06:1  dark 5.28:1  AA pass
+Brand                  light 5.45:1  dark 6.85:1  AA pass
+Success                light 5.03:1  dark 9.12:1  AA pass
+Warning                light 5.17:1  dark 10.90:1  AA pass
+Danger                 light 5.54:1  dark 7.29:1  AA pass
+Unsupported            light 5.14:1  dark 8.08:1  AA pass
+OnBrand on Brand      light 5.70:1  dark 6.71:1
+
+## --verify-tokens verify.txt
+tokens: OK — every brush equals its OKLCH derivation (0 drift)
+App.Accent Themes/Light.xaml = #FF994F31 hue 42.1° · Brand hue 42.1° · same=True warmFamily=True
+App.Accent Themes/Dark.xaml = #FFD58966 hue 45.3° · Brand hue 45.3° · same=True warmFamily=True
+aliases: OK — both themes carry the same warm brand
+clientAreaAnimation=True
+
+## --audit audit-900.txt --size 900x600
+section=overview
+theme=light
+windowDip=900x600
+clientDip=887.2x564.8
+viewport=691.2x497.2
+content=633.2x1591.6
+contentOverflow=1094.4
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=139 issues=0
+
+
+section=checks
+theme=light
+windowDip=900x600
+clientDip=887.2x564.8
+viewport=691.2x497.2
+content=633.2x1877.6
+contentOverflow=1380.4
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=76 issues=0
+
+
+section=monitor
+theme=light
+windowDip=900x600
+clientDip=887.2x564.8
+viewport=691.2x497.2
+content=633.2x979.6
+contentOverflow=482.4
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=31 issues=0
+
+
+section=privacy
+theme=light
+windowDip=900x600
+clientDip=887.2x564.8
+viewport=691.2x497.2
+content=633.2x487.6
+contentOverflow=0
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=27 issues=0
+
+
+section=clients
+theme=light
+windowDip=900x600
+clientDip=887.2x564.8
+viewport=691.2x497.2
+content=633.2x698
+contentOverflow=200.8
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=38 issues=0
+
+
+section=recovery
+theme=light
+windowDip=900x600
+clientDip=887.2x564.8
+viewport=691.2x497.2
+content=643.2x449.2
+contentOverflow=0
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=32 issues=0
+
+
+section=events
+theme=light
+windowDip=900x600
+clientDip=887.2x564.8
+viewport=691.2x497.2
+content=633.2x475.6
+contentOverflow=0
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=26 issues=0
+
+
+section=guide
+theme=light
+windowDip=900x600
+clientDip=887.2x564.8
+viewport=691.2x497.2
+content=643.2x449.2
+contentOverflow=0
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=32 issues=0
+
+## --audit audit-1280.txt --size 1280x800
+section=overview
+theme=light
+windowDip=1280x800
+clientDip=1267.2x764.8
+viewport=1071.2x697.2
+content=1013.2x1267.2
+contentOverflow=570
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=139 issues=0
+
+
+section=checks
+theme=light
+windowDip=1280x800
+clientDip=1267.2x764.8
+viewport=1071.2x697.2
+content=1013.2x1690.4
+contentOverflow=993.2
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=76 issues=0
+
+
+section=monitor
+theme=light
+windowDip=1280x800
+clientDip=1267.2x764.8
+viewport=1071.2x697.2
+content=1013.2x799.6
+contentOverflow=102.4
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=31 issues=0
+
+
+section=privacy
+theme=light
+windowDip=1280x800
+clientDip=1267.2x764.8
+viewport=1071.2x697.2
+content=1023.2x649.2
+contentOverflow=0
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=27 issues=0
+
+
+section=clients
+theme=light
+windowDip=1280x800
+clientDip=1267.2x764.8
+viewport=1071.2x697.2
+content=1023.2x649.2
+contentOverflow=0
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=38 issues=0
+
+
+section=recovery
+theme=light
+windowDip=1280x800
+clientDip=1267.2x764.8
+viewport=1071.2x697.2
+content=1023.2x649.2
+contentOverflow=0
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=32 issues=0
+
+
+section=events
+theme=light
+windowDip=1280x800
+clientDip=1267.2x764.8
+viewport=1071.2x697.2
+content=1023.2x649.2
+contentOverflow=0
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=26 issues=0
+
+
+section=guide
+theme=light
+windowDip=1280x800
+clientDip=1267.2x764.8
+viewport=1071.2x697.2
+content=1023.2x649.2
+contentOverflow=0
+pixelsPerDip=2.5
+dpiAwareness=system-aware
+clientAreaAnimation=True
+motionTickers=0 motionPumpHooked=False
+renderScale=1
+textblocks=32 issues=0
+
+## --motion-audit motion.txt --motion
+rest-before-run: activeTickers=0 pumping=False kinds=[] clientAreaAnimation=True forced=True
+during-run: activeTickers=2 pumping=True kinds=[Rim(p=0.300->0.300 h=1.000 lit=1.000 rawHealth=1.000 flash=0.00 live=True vis=True), Mark(tone=Running appear=1.00 colour=#994F31 target=#FF994F31 vis=True)] clientAreaAnimation=True forced=True
+rest-after-run: activeTickers=0 pumping=False kinds=[] clientAreaAnimation=True forced=True
+minimised: activeTickers=0 pumping=False kinds=[] clientAreaAnimation=True forced=True
+windowStateChangedToMinimised=True
+monitorTicksWhileMinimised=23
+restored: activeTickers=0 pumping=False kinds=[] clientAreaAnimation=True forced=True
+rest-final: activeTickers=0 pumping=False kinds=[] clientAreaAnimation=True forced=True
+

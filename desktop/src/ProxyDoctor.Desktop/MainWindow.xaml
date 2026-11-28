@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:ProxyDoctor.Desktop"
+        xmlns:inst="clr-namespace:ProxyDoctor.Desktop.Instruments"
         Title="CAB"
         Width="1280" Height="800" MinWidth="900" MinHeight="600"
         WindowStartupLocation="CenterScreen"
@@ -19,14 +20,43 @@
     <local:SectionEqualsConverter x:Key="SectionEquals" />
     <local:InverseBooleanConverter x:Key="NotBusy" />
     <local:IdleLiveConverter x:Key="IdleLive" />
+    <BooleanToVisibilityConverter x:Key="VisibleWhenTrue" />
 
     <!-- Page heading used by every non-home section. -->
     <Style x:Key="PageHeader" TargetType="StackPanel">
-      <Setter Property="Margin" Value="2,2,0,20" />
+      <Setter Property="Margin" Value="2,2,0,14" />
     </Style>
 
-    <Style x:Key="MetricValue" TargetType="TextBlock" BasedOn="{StaticResource Text.Display}">
+    <!-- The instrument's headline: one step below Hero, semibold, because CJK at Bold gets muddy. -->
+    <Style x:Key="Text.Instrument" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="FontSize" Value="{DynamicResource Font.Size.Display}" />
+      <Setter Property="FontWeight" Value="{DynamicResource Weight.SemiBold}" />
       <Setter Property="LineHeight" Value="{DynamicResource Line.Display}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- State word in a check-group row: colour comes from the row's tone, never from the label. -->
+    <Style x:Key="Text.StateLabel" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding ToneToken}" Value="Pass">
+          <Setter Property="Foreground" Value="{DynamicResource Success}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding ToneToken}" Value="Warn">
+          <Setter Property="Foreground" Value="{DynamicResource Warning}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding ToneToken}" Value="Fail">
+          <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding ToneToken}" Value="Unsupported">
+          <Setter Property="Foreground" Value="{DynamicResource Unsupported}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding ToneToken}" Value="Skipped">
+          <Setter Property="Foreground" Value="{DynamicResource Skipped}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding ToneToken}" Value="Running">
+          <Setter Property="Foreground" Value="{DynamicResource Brand}" />
+        </DataTrigger>
+      </Style.Triggers>
     </Style>
   </Window.Resources>
 
@@ -37,7 +67,7 @@
     </Grid.ColumnDefinitions>
 
     <!-- ============================================================
-         Sidebar: narrow, icon + label, 4 px brand bar on the active item
+         Sidebar: brand row, navigation with a 4 px active bar, theme switch.
          ============================================================ -->
     <Border Grid.Column="0" Background="{DynamicResource SurfaceSunken}"
             BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
@@ -57,8 +87,9 @@
 
         <StackPanel DockPanel.Dock="Bottom">
           <Border Style="{StaticResource Divider}" Margin="4,14,4,0" />
-          <TextBlock Text="{Binding ModeLabel}" Style="{StaticResource Text.Caption}" Margin="6,10,6,10" />
-          <CheckBox Content="深色模式" IsChecked="{Binding Dark}" Style="{StaticResource CheckBox.Compact}" Margin="6,0,6,2" />
+          <TextBlock Text="{Binding ModeLabel}" Style="{StaticResource Text.Caption}" Margin="6,10,6,8" />
+          <ToggleButton x:Name="ThemeSwitch" Style="{StaticResource Switch}" Content="深色模式"
+                        IsChecked="{Binding Dark}" Margin="6,0,6,4" />
           <CheckBox Content="演示数据" IsChecked="{Binding Demo}" Style="{StaticResource CheckBox.Compact}" Margin="6,0,6,0" />
         </StackPanel>
 
@@ -115,9 +146,10 @@
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
 
-      <!-- Toolbar: current network conclusion + the one primary action -->
+      <!-- Toolbar: the LOCAL PATH conclusion (a different question from the instrument's health
+           verdict), the sampling stamp and the one primary action. -->
       <Border Grid.Row="0" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}"
-              BorderThickness="0,0,0,1" Padding="24,14,24,14">
+              BorderThickness="0,0,0,1" Padding="24,12,24,12">
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
@@ -126,7 +158,7 @@
           <StackPanel VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal">
               <Ellipse Width="8" Height="8" Style="{StaticResource StatusDot}" Tag="{Binding HomeTone}" />
-              <TextBlock Text="当前结论" Style="{StaticResource Text.Eyebrow}" Margin="8,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="本地路径结论" Style="{StaticResource Text.Eyebrow}" Margin="8,0,0,0" VerticalAlignment="Center" />
               <TextBlock Text="·" Style="{StaticResource Text.Caption}" Margin="8,0,8,0" VerticalAlignment="Center" />
               <TextBlock Text="{Binding HomeMeta}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center"
                          TextTrimming="CharacterEllipsis" />
@@ -134,10 +166,16 @@
             <TextBlock Text="{Binding HomeHeadline}" Style="{StaticResource Text.Title}" Margin="0,2,0,0"
                        TextTrimming="CharacterEllipsis" />
           </StackPanel>
-          <Button Grid.Column="1" Style="{StaticResource Button.Primary}" Content="{Binding DiagnoseLabel}"
-                  Command="{Binding DiagnoseCommand}"
-                  IsEnabled="{Binding Busy, Converter={StaticResource NotBusy}}"
-                  MinWidth="132" Margin="20,0,0,0" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+            <Button Content="取消检测" Style="{StaticResource Button.Ghost}"
+                    Command="{Binding Instrument.CancelCommand}"
+                    Visibility="{Binding Instrument.IsRunning, Converter={StaticResource VisibleWhenTrue}}"
+                    Margin="0,0,8,0" />
+            <Button Style="{StaticResource Button.Primary}" Content="{Binding DiagnoseLabel}"
+                    Command="{Binding DiagnoseCommand}"
+                    IsEnabled="{Binding Busy, Converter={StaticResource NotBusy}}"
+                    MinWidth="132" />
+          </StackPanel>
         </Grid>
       </Border>
 
@@ -146,29 +184,165 @@
         <StackPanel x:Name="ContentHost" Margin="24,16,24,32" MaxWidth="{DynamicResource Layout.ContentMaxWidth}">
 
           <!-- ==========================================================
-               H O M E  -  network control centre
+               H O M E  —  the instrument
                ========================================================== -->
           <StackPanel Visibility="{Binding Section, Converter={StaticResource SectionVisible}, ConverterParameter=overview}">
 
-            <StackPanel Margin="2,2,0,0">
-              <TextBlock Text="网络控制中心" Style="{StaticResource Text.Eyebrow}" />
-              <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                <Ellipse Width="12" Height="12" Style="{StaticResource StatusDot.Large}" Tag="{Binding HomeTone}"
-                         VerticalAlignment="Center" Margin="0,5,0,0" />
-                <TextBlock Text="{Binding HomeHeadline}" Style="{StaticResource Text.Hero}" Margin="12,0,0,0" />
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+
+              <!-- Left pane: the organism. No border: the seam on the right is the boundary. -->
+              <StackPanel Width="420" Margin="2,2,0,0">
+                <TextBlock Text="N E T W O R K   S T A T E" Style="{StaticResource Text.Track}" />
+                <TextBlock Text="{Binding Instrument.Headline}" Style="{StaticResource Text.Instrument}" Margin="0,10,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                  <ContentControl Style="{StaticResource Badge}" Tag="{Binding Instrument.RunToneToken}"
+                                  Content="{Binding Instrument.RunLabel}" VerticalAlignment="Center" />
+                  <Ellipse Width="8" Height="8" Style="{StaticResource StatusDot}" Tag="{Binding Instrument.ToneToken}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Instrument.SubLine}" Style="{StaticResource Text.Caption}"
+                             Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="312" />
+                </StackPanel>
+
+                <inst:RimOrganismElement x:Name="Rim" Width="292" Height="292"
+                                         HorizontalAlignment="Left" Margin="-8,12,0,0"
+                                         Progress="{Binding Instrument.Progress}"
+                                         Health="{Binding Instrument.Health}"
+                                         Tone="{Binding Instrument.ToneToken}"
+                                         Live="{Binding Instrument.IsRunning}"
+                                         IsDark="{Binding Dark}" />
+
+                <TextBlock Text="{Binding Instrument.Boundary}" Style="{StaticResource Text.Secondary}"
+                           Margin="0,10,0,0" MaxWidth="420" HorizontalAlignment="Left" />
+                <TextBlock Text="{Binding Instrument.MeasuredMeta}" Style="{StaticResource Text.Caption}"
+                           Margin="0,8,0,0" />
               </StackPanel>
-              <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                <ContentControl Style="{StaticResource Badge}" Tag="{Binding HomeTone}" Content="{Binding HomeBadge}"
-                                VerticalAlignment="Center" />
-                <TextBlock Text="{Binding HomeMeta}" Style="{StaticResource Text.Caption}" Margin="10,0,0,0"
-                           VerticalAlignment="Center" />
+
+              <!-- 1 px seam + 30 px bleed instead of a panel border. -->
+              <inst:SeamElement Grid.Column="1" Tone="{Binding Instrument.ToneToken}" IsDark="{Binding Dark}"
+                                HorizontalAlignment="Left" VerticalAlignment="Stretch" IsHitTestVisible="False" />
+
+              <!-- Right pane: the ten check groups as an instrument list. -->
+              <StackPanel Grid.Column="1" Margin="30,2,0,0">
+                <Grid Height="24">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" MinWidth="44" />
+                    <ColumnDefinition Width="Auto" MinWidth="66" />
+                    <ColumnDefinition Width="Auto" MinWidth="66" />
+                    <ColumnDefinition Width="14" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="1" Text="检查组" Style="{StaticResource Text.TableHeader}" />
+                  <TextBlock Grid.Column="2" Text="样本" Style="{StaticResource Text.TableHeader}" TextAlignment="Right" Margin="0,0,10,0" />
+                  <TextBlock Grid.Column="3" Text="状态" Style="{StaticResource Text.TableHeader}" TextAlignment="Right" Margin="0,0,10,0" />
+                  <TextBlock Grid.Column="4" Text="耗时" Style="{StaticResource Text.TableHeader}" TextAlignment="Right" Margin="0,0,6,0" />
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Instrument.Rows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel>
+                        <ToggleButton Style="{StaticResource AreaRow.Toggle}" IsChecked="{Binding IsExpanded, Mode=TwoWay}">
+                          <Grid Height="42">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="18" />
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="Auto" MinWidth="44" />
+                              <ColumnDefinition Width="Auto" MinWidth="66" />
+                              <ColumnDefinition Width="Auto" MinWidth="66" />
+                              <ColumnDefinition Width="14" />
+                            </Grid.ColumnDefinitions>
+                            <inst:StateMarkElement Width="12" Height="12" Tone="{Binding ToneToken}"
+                                                   IsDark="{Binding DataContext.Dark, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   HorizontalAlignment="Left" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding Title}" Style="{StaticResource Text.Body}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                            <TextBlock Grid.Column="2" Text="{Binding SampleText}" Style="{StaticResource Text.Mono}" Margin="0,0,10,0"
+                                       TextAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Text="{Binding OutcomeLabel}" Style="{StaticResource Text.StateLabel}" Margin="0,0,10,0"
+                                       TextAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="4" Text="{Binding DurationText}" Style="{StaticResource Text.Mono}" Margin="0,0,6,0"
+                                       TextAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="5" Text="{Binding ExpandGlyph}" Style="{StaticResource Text.Caption}"
+                                       TextAlignment="Right" VerticalAlignment="Center" />
+                          </Grid>
+                        </ToggleButton>
+                        <Border x:Name="RowDetail" MaxHeight="0" ClipToBounds="True" Background="{DynamicResource SurfaceSunken}">
+                          <StackPanel Margin="20,6,12,8">
+                            <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Caption}" />
+                            <TextBlock Text="{Binding Details}" Style="{StaticResource Text.MonoWrap}" Margin="0,4,0,0" />
+                          </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Divider}" />
+                      </StackPanel>
+                      <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                          <DataTrigger.EnterActions>
+                            <BeginStoryboard>
+                              <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="RowDetail" Storyboard.TargetProperty="MaxHeight"
+                                                 To="180" Duration="0:0:0.20">
+                                  <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                              </Storyboard>
+                            </BeginStoryboard>
+                          </DataTrigger.EnterActions>
+                          <DataTrigger.ExitActions>
+                            <BeginStoryboard>
+                              <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="RowDetail" Storyboard.TargetProperty="MaxHeight"
+                                                 To="0" Duration="0:0:0.16">
+                                  <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseIn" /></DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                              </Storyboard>
+                            </BeginStoryboard>
+                          </DataTrigger.ExitActions>
+                        </DataTrigger>
+                      </DataTemplate.Triggers>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Style="{StaticResource Divider}" Margin="0,2,0,10" />
+                <TextBlock Text="{Binding Instrument.FormulaLine}" Style="{StaticResource Text.Caption}" />
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                  <Button Style="{StaticResource Button.Ghost.Small}"
+                          Command="{Binding Instrument.ToggleOutagesCommand}"
+                          Content="{Binding Instrument.OutageSummary}" HorizontalAlignment="Left" />
+                </StackPanel>
+                <TextBlock Text="{Binding Instrument.OutageText}" Style="{StaticResource Text.Mono}" Margin="0,6,0,0"
+                           Visibility="{Binding Instrument.IsOutageExpanded, Converter={StaticResource VisibleWhenTrue}}" />
               </StackPanel>
-              <TextBlock Text="{Binding HomeDetail}" Style="{StaticResource Text.Secondary}" Margin="0,10,0,0"
-                         MaxWidth="780" HorizontalAlignment="Left" />
-            </StackPanel>
+            </Grid>
+
+            <!-- Seven independent read-outs, one column each. They are never combined into a score. -->
+            <Border Style="{StaticResource Card}" Margin="0,20,0,0" Padding="0">
+              <ItemsControl ItemsSource="{Binding Instrument.Metrics}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Rows="2" Columns="4" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Padding="12,12,12,10" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Label}" Style="{StaticResource Metric.Label}" />
+                        <TextBlock Text="{Binding Value}" Style="{StaticResource Metric.Value}" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Note}" Style="{StaticResource Metric.Note}" Margin="0,4,0,0" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
 
             <!-- Current path: one row per segment, Unknown is shown as Unknown -->
-            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="16,16,16,12">
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0" Padding="16,16,16,12">
               <StackPanel>
                 <DockPanel>
                   <TextBlock DockPanel.Dock="Right" Text="只读采样 · Unknown 既不是正常也不是故障"
@@ -234,7 +408,7 @@
                 <StackPanel>
                   <TextBlock Text="异常计数" Style="{StaticResource Text.Eyebrow}" />
                   <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                    <TextBlock Text="{Binding AnomalyCount}" Style="{StaticResource MetricValue}" />
+                    <TextBlock Text="{Binding AnomalyCount}" Style="{StaticResource Text.Display}" />
                     <TextBlock Text="项" Style="{StaticResource Text.Caption}" Margin="4,0,0,5" VerticalAlignment="Bottom" />
                   </StackPanel>
                   <TextBlock Text="{Binding AnomalyDetail}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0" />
@@ -276,11 +450,13 @@
                ========================================================== -->
           <StackPanel Visibility="{Binding Section, Converter={StaticResource SectionVisible}, ConverterParameter=checks}">
             <StackPanel Style="{StaticResource PageHeader}">
-              <TextBlock Text="检查" Style="{StaticResource Text.Eyebrow}" />
-              <TextBlock Text="每一项单独采样" Style="{StaticResource Text.Section}" Margin="0,4,0,0" />
+              <TextBlock Text="检查" Style="{StaticResource Text.Track}" />
+              <TextBlock Text="每一项单独采样" Style="{StaticResource Text.Section}" Margin="0,6,0,0" />
               <TextBlock Style="{StaticResource Text.Secondary}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,6,0,0"
                          Text="重测只跑这一项，不借用本地心跳的时间。演示数据不会填这些项目。" />
             </StackPanel>
+            <inst:SeamElement Height="24" IsHorizontal="True" Tone="Brand" IsDark="{Binding Dark}"
+                              HorizontalAlignment="Stretch" IsHitTestVisible="False" Margin="0,0,0,12" />
             <Button Content="重新只读检查" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Left"
                     Command="{Binding DiagnoseCommand}" IsEnabled="{Binding Busy, Converter={StaticResource NotBusy}}"
                     Margin="0,0,0,16" />
@@ -321,11 +497,13 @@
                ========================================================== -->
           <StackPanel Visibility="{Binding Section, Converter={StaticResource SectionVisible}, ConverterParameter=monitor}">
             <StackPanel Style="{StaticResource PageHeader}">
-              <TextBlock Text="监测" Style="{StaticResource Text.Eyebrow}" />
-              <TextBlock Text="周期采样，不是瞬时发现" Style="{StaticResource Text.Section}" Margin="0,4,0,0" />
+              <TextBlock Text="监测" Style="{StaticResource Text.Track}" />
+              <TextBlock Text="周期采样，不是瞬时发现" Style="{StaticResource Text.Section}" Margin="0,6,0,0" />
               <TextBlock Style="{StaticResource Text.Secondary}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,6,0,0"
                          Text="暂停只停掉后面的采样，不会把上一次结果改写成正常。" />
             </StackPanel>
+            <inst:SeamElement Height="24" IsHorizontal="True" Tone="Brand" IsDark="{Binding Dark}"
+                              HorizontalAlignment="Stretch" IsHitTestVisible="False" Margin="0,0,0,12" />
             <Border Style="{StaticResource Card}">
               <StackPanel>
                 <TextBlock Text="{Binding Monitor}" Style="{StaticResource Text.Body}" />
@@ -361,11 +539,13 @@
                ========================================================== -->
           <StackPanel Visibility="{Binding Section, Converter={StaticResource SectionVisible}, ConverterParameter=privacy}">
             <StackPanel Style="{StaticResource PageHeader}">
-              <TextBlock Text="隐私" Style="{StaticResource Text.Eyebrow}" />
-              <TextBlock Text="保护范围与证据" Style="{StaticResource Text.Section}" Margin="0,4,0,0" />
+              <TextBlock Text="隐私" Style="{StaticResource Text.Track}" />
+              <TextBlock Text="保护范围与证据" Style="{StaticResource Text.Section}" Margin="0,6,0,0" />
               <TextBlock Style="{StaticResource Text.Secondary}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,6,0,0"
                          Text="未验证和未部署的项目不会显示成正常。" />
             </StackPanel>
+            <inst:SeamElement Height="24" IsHorizontal="True" Tone="Unsupported" IsDark="{Binding Dark}"
+                              HorizontalAlignment="Stretch" IsHitTestVisible="False" Margin="0,0,0,12" />
             <Border Style="{StaticResource Card}">
               <StackPanel>
                 <TextBlock Text="{Binding Capabilities}" Style="{StaticResource Text.Code}" />
@@ -383,11 +563,13 @@
                ========================================================== -->
           <StackPanel Visibility="{Binding Section, Converter={StaticResource SectionVisible}, ConverterParameter=clients}">
             <StackPanel Style="{StaticResource PageHeader}">
-              <TextBlock Text="客户端" Style="{StaticResource Text.Eyebrow}" />
-              <TextBlock Text="进程、监听与上游是三件事" Style="{StaticResource Text.Section}" Margin="0,4,0,0" />
+              <TextBlock Text="客户端" Style="{StaticResource Text.Track}" />
+              <TextBlock Text="进程、监听与上游是三件事" Style="{StaticResource Text.Section}" Margin="0,6,0,0" />
               <TextBlock Style="{StaticResource Text.Secondary}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,6,0,0"
                          Text="没有可调用的官方重连接口，这里不会启动客户端、不重启、不调用正在运行的控制器。" />
             </StackPanel>
+            <inst:SeamElement Height="24" IsHorizontal="True" Tone="Brand" IsDark="{Binding Dark}"
+                              HorizontalAlignment="Stretch" IsHitTestVisible="False" Margin="0,0,0,12" />
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
               <TextBlock Text="{Binding ClientLine}" Style="{StaticResource Text.Body}" />
             </Border>
@@ -451,11 +633,13 @@
                ========================================================== -->
           <StackPanel Visibility="{Binding Section, Converter={StaticResource SectionVisible}, ConverterParameter=recovery}">
             <StackPanel Style="{StaticResource PageHeader}">
-              <TextBlock Text="恢复" Style="{StaticResource Text.Eyebrow}" />
-              <TextBlock Text="预览、授权、隔离演练" Style="{StaticResource Text.Section}" Margin="0,4,0,0" />
+              <TextBlock Text="恢复" Style="{StaticResource Text.Track}" />
+              <TextBlock Text="预览、授权、隔离演练" Style="{StaticResource Text.Section}" Margin="0,6,0,0" />
               <TextBlock Style="{StaticResource Text.Secondary}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,6,0,0"
                          Text="{Binding Advice}" />
             </StackPanel>
+            <inst:SeamElement Height="24" IsHorizontal="True" Tone="Warn" IsDark="{Binding Dark}"
+                              HorizontalAlignment="Stretch" IsHitTestVisible="False" Margin="0,0,0,12" />
             <Border Style="{StaticResource Card}">
               <StackPanel>
                 <TextBlock Text="本次结果" Style="{StaticResource Text.Eyebrow}" />
@@ -487,11 +671,13 @@
                ========================================================== -->
           <StackPanel Visibility="{Binding Section, Converter={StaticResource SectionVisible}, ConverterParameter=events}">
             <StackPanel Style="{StaticResource PageHeader}">
-              <TextBlock Text="事件" Style="{StaticResource Text.Eyebrow}" />
-              <TextBlock Text="本次会话记录" Style="{StaticResource Text.Section}" Margin="0,4,0,0" />
+              <TextBlock Text="事件" Style="{StaticResource Text.Track}" />
+              <TextBlock Text="本次会话记录" Style="{StaticResource Text.Section}" Margin="0,6,0,0" />
               <TextBlock Style="{StaticResource Text.Secondary}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,6,0,0"
                          Text="这些是本程序写在这台电脑上的记录，不是 Windows 事件查看器。" />
             </StackPanel>
+            <inst:SeamElement Height="24" IsHorizontal="True" Tone="Info" IsDark="{Binding Dark}"
+                              HorizontalAlignment="Stretch" IsHitTestVisible="False" Margin="0,0,0,12" />
             <Border Style="{StaticResource Card}">
               <StackPanel>
                 <TextBlock Text="{Binding Events}" Style="{StaticResource Text.Code}" />
@@ -506,11 +692,13 @@
                ========================================================== -->
           <StackPanel Visibility="{Binding Section, Converter={StaticResource SectionVisible}, ConverterParameter=guide}">
             <StackPanel Style="{StaticResource PageHeader}">
-              <TextBlock Text="开始使用" Style="{StaticResource Text.Eyebrow}" />
-              <TextBlock Text="先看清，再动手" Style="{StaticResource Text.Section}" Margin="0,4,0,0" />
+              <TextBlock Text="开始使用" Style="{StaticResource Text.Track}" />
+              <TextBlock Text="先看清，再动手" Style="{StaticResource Text.Section}" Margin="0,6,0,0" />
               <TextBlock Style="{StaticResource Text.Secondary}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,6,0,0"
                          Text="保留现有网络配置。所有动作都从只读采样开始。" />
             </StackPanel>
+            <inst:SeamElement Height="24" IsHorizontal="True" Tone="Brand" IsDark="{Binding Dark}"
+                              HorizontalAlignment="Stretch" IsHitTestVisible="False" Margin="0,0,0,12" />
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
               <StackPanel>
                 <TextBlock Text="检查这台电脑" Style="{StaticResource Text.Title}" />
