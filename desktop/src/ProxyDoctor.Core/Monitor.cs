@@ -84,35 +84,34 @@ public sealed record MonitorAlertDecision(
 ///
 /// Before this, every <see cref="MonitorTransition.NewFailure"/> notified: a path that
 /// fails on every 90 s tick produces a notification every 90 s for as long as it lasts,
-/// and a flapping path produces one per flap.  That is noise, and noise is how a real
-/// alert gets missed.
+/// and a flapping path (the failure text alternates between exception types) produces one
+/// per flap.  That is noise, and noise is how a real alert gets missed.
 ///
-/// Policy: the first failure in a window notifies; a *different* failure (a changed kind,
-/// which is new information) notifies too; repeats of a failure that was already reported
-/// are counted and suppressed; and a hard cap bounds how many notifications one window can
-/// emit, so an alternating failure cannot flap the tray either.  Recovery notifies once and
-/// reports how many were suppressed.  Suppression never hides the failures --
-/// <see cref="MonitorAlertDecision"/> carries the window counts and the channel snapshot
-/// still shows the real state.
+/// Policy, per channel and per outage (an outage starts at the first failure and ends at
+/// recovery):
+///  * the first failure notifies once,
+///  * a DIFFERENT failure still notifies, because a changed failure kind is new information,
+///    but only up to a small cap,
+///  * repeats of an already reported failure are counted and suppressed,
+///  * recovery always notifies once and reports how many were suppressed.
+/// There is no time-based re-arming: an outage that keeps the same failure never notifies
+/// twice, which is the behaviour the engine tests already pinned and the reason a long
+/// outage cannot drift back into a per-tick notification loop.
 /// </summary>
 public sealed class MonitorAlertAggregator
 {
-    public static readonly TimeSpan DefaultWindow = TimeSpan.FromMinutes(5);
-    public const int DefaultMaxNotificationsPerWindow = 3;
+    public const int DefaultMaxNotificationsPerOutage = 2;
 
     private readonly object _gate = new();
     private readonly Dictionary<string, Window> _windows = new(StringComparer.Ordinal);
-    private readonly TimeSpan _window;
     private readonly int _maxNotifications;
 
-    public MonitorAlertAggregator() : this(DefaultWindow, DefaultMaxNotificationsPerWindow) { }
+    public MonitorAlertAggregator() : this(DefaultMaxNotificationsPerOutage) { }
 
-    public MonitorAlertAggregator(TimeSpan window, int maxNotificationsPerWindow = DefaultMaxNotificationsPerWindow)
+    public MonitorAlertAggregator(int maxNotificationsPerOutage)
     {
-        if (window <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(window));
-        if (maxNotificationsPerWindow < 1) throw new ArgumentOutOfRangeException(nameof(maxNotificationsPerWindow));
-        _window = window;
-        _maxNotifications = maxNotificationsPerWindow;
+        if (maxNotificationsPerOutage < 1) throw new ArgumentOutOfRangeException(nameof(maxNotificationsPerOutage));
+        _maxNotifications = maxNotificationsPerOutage;
     }
 
     public MonitorAlertDecision Observe(string channelId, MonitorTransition transition, string? failure, DateTimeOffset at)
@@ -121,7 +120,6 @@ public sealed class MonitorAlertAggregator
         lock (_gate)
         {
             if (!_windows.TryGetValue(channelId, out var window)) _windows[channelId] = window = new Window(at);
-            if (at - window.StartedAt > _window) window.Reset(at);
 
             switch (transition)
             {
@@ -137,11 +135,11 @@ public sealed class MonitorAlertAggregator
                         window.Notifications++;
                         window.LastNotifiedFailure = failure;
                         return new MonitorAlertDecision(true, window.Failures, window.Suppressed,
-                            window.Notifications == 1 ? "first failure in this window" : "a different failure appeared in this window");
+                            window.Notifications == 1 ? "first failure of this outage" : "a different failure appeared in this outage");
                     }
                     window.Suppressed++;
                     return new MonitorAlertDecision(false, window.Failures, window.Suppressed,
-                        capReached ? "notification cap reached in this window" : "failure already reported in this window");
+                        capReached ? "notification cap reached for this outage" : "failure already reported for this outage");
 
                 case MonitorTransition.Recovered:
                     var failures = window.Failures;
