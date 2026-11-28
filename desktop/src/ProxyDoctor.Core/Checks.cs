@@ -130,27 +130,24 @@ public static class CheckRunner
 
     private static async Task<CheckResult> Doh(DateTimeOffset at, CancellationToken cancellationToken)
     {
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        try
-        {
-            var transport = ProbeTransport.Shared;
-            transport.RefreshForProxyState();
-            using var response = await transport.Client.GetAsync("https://dns.google/resolve?name=example.com&type=A", cancellationToken);
-            var evidence = ProtocolEvidence.Doh("HttpClient", "公共 DoH 端点", true,
-                (int)response.StatusCode, false, null, false, watch.ElapsedMilliseconds);
-            return new CheckResult("doh", "DoH 端点", "看当前默认代理路径能否到达一个中性 DoH 端点。",
-                "GET https://dns.google/resolve?name=example.com&type=A。不是浏览器 DoH 开关，也不是泄漏已修复。",
-                response.IsSuccessStatusCode && evidence.Result == ProtocolClass.PathUnknown ? EvidenceState.Partial : EvidenceState.Unknown,
-                at.ToString("HH:mm:ss") + " HTTP " + (int)response.StatusCode + "，" + watch.ElapsedMilliseconds + " ms。解析路径未知。",
-                at, false);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        ProbeTransport.Shared.RefreshForProxyState();
+        using var probe = await ProbeHttp.SendAsync("https://dns.google/resolve?name=example.com&type=A",
+            ProbeDeadlines.Default.Doh, HttpCompletionOption.ResponseContentRead, cancellationToken);
+        if (!probe.Received)
         {
             return new CheckResult("doh", "DoH 端点", "看当前默认代理路径能否到达一个中性 DoH 端点。",
                 "GET https://dns.google/resolve?name=example.com&type=A。", EvidenceState.Unknown,
-                at.ToString("HH:mm:ss") + " " + ex.GetType().Name + "，" + watch.ElapsedMilliseconds + " ms。",
+                at.ToString("HH:mm:ss") + " " + probe.ErrorTypeName + "，" + probe.ElapsedMs + " ms。",
                 at, false);
         }
+
+        var evidence = ProtocolEvidence.Doh("HttpClient", "公共 DoH 端点", true,
+            probe.StatusCode, false, null, false, probe.ElapsedMs);
+        return new CheckResult("doh", "DoH 端点", "看当前默认代理路径能否到达一个中性 DoH 端点。",
+            "GET https://dns.google/resolve?name=example.com&type=A。不是浏览器 DoH 开关，也不是泄漏已修复。",
+            probe.Message!.IsSuccessStatusCode && evidence.Result == ProtocolClass.PathUnknown ? EvidenceState.Partial : EvidenceState.Unknown,
+            at.ToString("HH:mm:ss") + " HTTP " + probe.StatusCode + "，" + probe.ElapsedMs + " ms。解析路径未知。",
+            at, false);
     }
 
     private static CheckResult FromCapability(string id, string name, string purpose, CapabilityFact fact, DateTimeOffset at) =>

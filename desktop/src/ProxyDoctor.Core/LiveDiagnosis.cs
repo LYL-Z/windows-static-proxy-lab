@@ -252,23 +252,19 @@ public static class HttpsProbe
         var results = new List<ProbeFact>(targets.Length);
         // One shared pool for the process; discard it when the proxy selection changed,
         // because pooled sockets are bound to the old proxy endpoint.
-        var transport = ProbeTransport.Shared;
-        transport.RefreshForProxyState();
+        ProbeTransport.Shared.RefreshForProxyState();
         foreach (var target in targets)
         {
-            var watch = Stopwatch.StartNew();
-            try
-            {
-                using var response = await transport.Client.GetAsync(target, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-                results.Add(new ProbeFact(target, (int)response.StatusCode, watch.ElapsedMilliseconds, null, "HttpClient 默认代理"));
-            }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
-            {
-                results.Add(new ProbeFact(target, null, watch.ElapsedMilliseconds, ex.GetType().Name, "HttpClient 默认代理")
+            // Headers only: the evidence has always been "did the request get a status",
+            // and downloading a page body would change what the measured latency means.
+            using var probe = await ProbeHttp.SendAsync(target, ProbeDeadlines.Default.Https,
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            results.Add(probe.Received
+                ? new ProbeFact(target, probe.StatusCode, probe.ElapsedMs, null, "HttpClient 默认代理")
+                : new ProbeFact(target, null, probe.ElapsedMs, probe.ErrorTypeName, "HttpClient 默认代理")
                 {
-                    ErrorKind = ProbeClassifier.Classify(ex).ToString()
+                    ErrorKind = probe.ErrorKind?.ToString()
                 });
-            }
         }
         return results;
     }

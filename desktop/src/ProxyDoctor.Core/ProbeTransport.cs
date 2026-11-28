@@ -146,7 +146,10 @@ public sealed class ProbeTransport : IDisposable
         AutomaticDecompression = DecompressionMethods.None,
         PooledConnectionLifetime = PooledConnectionLifetime,
         PooledConnectionIdleTimeout = PooledConnectionIdleTimeout,
-        MaxConnectionsPerServer = 4
+        MaxConnectionsPerServer = 4,
+        // The TCP connect phase (to the local proxy endpoint) is bounded on its own, so a
+        // dead proxy port fails as a connect error instead of burning the whole probe deadline.
+        ConnectTimeout = TimeSpan.FromSeconds(5)
     };
 
     private sealed record Retired(HttpClient Client, DateTimeOffset RetiredAt, string Reason);
