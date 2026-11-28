@@ -8,11 +8,11 @@ Windows Static Proxy Lab · Windows Proxy Doctor（网络代理医生）
 
 **Agent Skill 优先 · 桌面应用 · 网络诊断 · 隐私检查 · 故障监测与恢复**
 
-[项目介绍](#项目起源claude-封禁风险研究) · [推荐使用 Skill](#agent-skill) · [八项指标](#八项需求与证据边界) · [桌面应用](#桌面应用) · [分支与版本](#分支与版本) · [网络检测网站](#第三方网络检测网站) · [快速开始](#快速开始)
+[项目介绍](#项目起源claude-封禁风险研究) · [发布包 Preview](#发布包-preview) · [推荐使用 Skill](#agent-skill) · [八项指标](#八项需求与证据边界) · [已知限制](#已知限制preview) · [桌面应用](#桌面应用) · [分支与版本](#分支与版本) · [快速开始](#快速开始)
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Skill: MIT](https://img.shields.io/badge/Skill-MIT-green.svg)](skills/windows-proxy-doctor/LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Skill: MIT](https://img.shields.io/badge/Skill-MIT-green.svg)](skills/windows-proxy-doctor/LICENSE) [![Release: Preview](https://img.shields.io/badge/Release-Preview-orange.svg)](docs/RELEASE-NOTES.md)
 
-`Windows 10/11` · `.NET 8 / WPF` · `PowerShell 5.1+` · `Python` · `Source Preview / RC`
+`Windows 10/11` · `.NET 8 / WPF` · `PowerShell 5.1+` · `Python` · `Preview`
 
 </div>
 
@@ -35,11 +35,19 @@ Claude 服务故障及账户问题分别以[官方服务状态](https://status.c
 
 CAB 以 Windows Proxy Doctor 为工具组件，将历轮网络实验、事务恢复脚本、Agent Skill 与桌面诊断应用组织为同一产品体系。用户可以按需要选择可视化应用、自然语言助手或命令行，而不必手动阅读全部历史测试日志。每项能力分别记录测试方法、实际观测和覆盖范围。
 
+CAB 由四个组件组成，共享同一套故障分类与证据语义：
+
+1. **桌面应用 Desktop** — C# / .NET 8 / WPF，可视化查看网络概览、客户端进程与监听、故障分类与建议，含托盘监测。见[桌面应用](#桌面应用)。
+2. **命令行 CLI** — `proxy-doctor.exe`，输出结构化 JSON 证据，支持 `--engine-check`、`--demo`、`--isolated-recovery`，可脚本化。见[发布包 Preview](#发布包-preview)。
+3. **Agent Skill** — **推荐入口**。让支持本地工具的 Agent 先发现环境、再确认、最后操作，用自然语言完成分步排查。见 [Agent Skill](#agent-skill)。
+4. **底层事务工程** — 历史 `proxy_v2`~`proxy_v4` 与 V6.9 的配置事务、快照回滚与隔离恢复；`engine\` 白名单内的三个脚本就是它被审查后固定下来的那部分。见[底层工程](#底层工程)。
+
 | 入口 | 面向用户 | 当前版本及获取方式 |
 | --- | --- | --- |
-| 桌面应用 | 希望通过 GUI 查看网络状态、监测与故障建议的 Windows 用户 | [Desktop 1.0 开发候选 / PR #5](https://github.com/LYL-Z/windows-static-proxy-lab/pull/5) |
-| Agent Skill | 使用 Codex 或兼容 Agent Skills 的用户 | [2.0.0 RC2 · 主支源码](skills/windows-proxy-doctor/) |
-| CLI | 开发者、脚本调用者、诊断自动化 | [桌面候选 CLI](https://github.com/LYL-Z/windows-static-proxy-lab/tree/ec92e36422f0cee8f732ada5ee641281ac970502/desktop/src/ProxyDoctor.Cli) · [Skill 脚本](skills/windows-proxy-doctor/scripts/) |
+| **发布包（推荐下载）** | 想直接下载、解压、双击使用的 Windows 用户 | [`cab-1.3.0-preview.1-win-x64.zip`](#发布包-preview) · Preview |
+| 桌面应用 | 希望通过 GUI 查看网络状态、监测与故障建议的 Windows 用户 | 随发布包提供（`app\`）；源码为 [Desktop 1.0 开发候选 / PR #5](https://github.com/LYL-Z/windows-static-proxy-lab/pull/5) |
+| Agent Skill | 使用 Codex 或兼容 Agent Skills 的用户 | 随发布包提供（`skill\`）；源码为 [2.0.0 RC2 · 主支](skills/windows-proxy-doctor/) |
+| CLI | 开发者、脚本调用者、诊断自动化 | 随发布包提供（`cli\`、`cli-framework-dependent\`）；源码为 [桌面候选 CLI](https://github.com/LYL-Z/windows-static-proxy-lab/tree/ec92e36422f0cee8f732ada5ee641281ac970502/desktop/src/ProxyDoctor.Cli) |
 | 底层事务工程 | 需要审查配置应用、恢复与隔离实验的开发者 | [V6.9 候选 / PR #4](https://github.com/LYL-Z/windows-static-proxy-lab/pull/4) |
 
 ## 快速开始
@@ -47,7 +55,7 @@ CAB 以 Windows Proxy Doctor 为工具组件，将历轮网络实验、事务恢
 ### 选择适合自己的入口
 
 1. **首选：CAB Agent Skill。** 安装本仓库的 Windows Proxy Doctor Skill，重新加载支持本地工具的 Agent，然后用自然语言说明问题；它可根据环境发现结果逐步引导用户。
-2. **图形界面用户：** 也可使用桌面候选进行只读检查；没有正式发布包时从指定源码构建，不要运行来路不明的 EXE。
+2. **图形界面用户：** 下载[发布包 Preview](#发布包-preview)，完整解压后双击 `app\ProxyDoctor.exe` 做只读检查；不要运行来路不明的 EXE，也不要只解压其中一部分。
 3. **开发者：** 使用 CLI 或测试脚本查看结构化证据。事务脚本涉及系统状态变化时，先审查发布门槛与回滚流程。
 4. **所有用户：** 保留现有正常网络，不需要为诊断功能购买指定代理服务。涉及安装、付款、凭据输入和生产修改时应分别核实、授权。
 
@@ -67,6 +75,75 @@ flowchart LR
     H -->|失败| I["回退 / 保留证据"]
 ```
 
+## 发布包 Preview
+
+**当前发布等级：Preview。** 这是 CAB 第一个可供普通用户下载、解压、直接运行的自包含 Windows x64 构建。等级为 Preview 的含义是：可以下载、解压、运行、自检和回滚，但**未签名、未做真实生产写入、供应商自动重连接口缺失**，不能视为稳定版或生产部署方案。
+
+| 项目 | 值 |
+| --- | --- |
+| 发布物 | `dist\cab-1.3.0-preview.1-win-x64.zip` |
+| 字节数 | 103,680,124 字节（98.88 MB，deflate 压缩） |
+| 解压后 | 231.80 MB / 735 个文件 |
+| 发布清单 | `dist\SHA256SUMS.txt`（每个文件一行）；包内另有一份覆盖全部 734 个文件的 `SHA256SUMS.txt` |
+| 发行说明 | [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md) · [SBOM.md](SBOM.md) |
+
+包内结构：
+
+| 路径 | 内容 |
+| --- | --- |
+| `app\` | CAB Desktop（WPF，自包含 win-x64，160.15 MB），入口 `app\ProxyDoctor.exe` |
+| `cli\` | 命令行（自包含 win-x64，70.74 MB），无需安装 .NET |
+| `cli-framework-dependent\` | 同一 CLI 的框架依赖版（0.43 MB），需已安装 .NET 8 Desktop Runtime |
+| `engine\` | 恢复引擎规范副本：`engine-manifest.json` + 3 个哈希固定脚本 |
+| `skill\windows-proxy-doctor\` | CAB Agent Skill（MIT），推荐入口 |
+| `cab-doctor.ps1` + `diag-contract.ps1` | 只读诊断脚本与其共用契约，必须同目录 |
+| `README.md` / `LICENSE` / `NOTICE` / `THIRD-PARTY-NOTICES.md` | 包内用户说明与许可 |
+| `SHA256SUMS.txt` | 包内每个文件的 SHA-256 |
+
+CLI 的两种形态都构建成功，且都作为交付物随包提供：自包含版（`cli\`）在未安装 .NET 的机器上直接可用，框架依赖版（`cli-framework-dependent\`）体积仅 0.43 MB。Desktop 只提供自包含版，否则用户需先自行安装 .NET 8 Desktop Runtime。
+
+### 安装：解压即用
+
+1. 下载 ZIP，**完整解压**到任意本地目录。不要在压缩包内直接双击 EXE——`engine\` 必须与可执行文件同层。
+2. 校验完整性（全部一致时没有任何输出）：
+
+   ```powershell
+   Get-Content .\SHA256SUMS.txt | ForEach-Object {
+       $hash, $path = $_ -split '  ', 2
+       if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $hash) { "MISMATCH: $path" }
+   }
+   ```
+
+3. 运行：桌面双击 `app\ProxyDoctor.exe`；命令行执行 `.\cli\proxy-doctor.exe --engine-check`。默认只读、不改系统代理、不需要管理员权限。
+
+SHA-256 只证明文件与清单一致，**不等于 Authenticode 代码签名**；本包未签名，SmartScreen 可能提示未知发布者。
+
+### 已实测的验收证据（2026-11-28）
+
+把 ZIP 解压到**仓库外**目录 `D:\cab-release-test` 后，用仓库内 [release/Test-Release.ps1](release/Test-Release.ps1) 跑完全部 24 项检查，全部通过：
+
+| 检查 | 真实观测 |
+| --- | --- |
+| 包内哈希 | 734 个文件与 `SHA256SUMS.txt` 一致，0 处不符 |
+| 发行物安全扫描 | 735 个文件；禁用名称 0 命中（`settings.json`、`owner.json`、`backup\`、`logs\`、`evidence\`、`.git`、`*.log`）；明文凭据 0 命中 |
+| `--engine-check` | `ok=true`，`engineRoot=D:\cab-release-test\cab-1.3.0-preview.1-win-x64\cli\engine`，`allowRepositorySearch=false`，退出 0 |
+| `--demo` | `fault=Aligned`、`demo=true`，退出 0，不读取本机状态 |
+| `--isolated-recovery` | `CompleteSuccess=true`、`ScriptStarted=true`、`LiveUnchanged=true`，退出 0 |
+| 篡改：删除引擎文件 | 拒绝，`ok=false`、`detail=Missing engine file …`，退出 2；恢复调用同样拒绝且 `ScriptStarted=false` |
+| 篡改：改动一个字节 | 拒绝，`detail=SHA-256 mismatch …`（文件实际哈希与清单不一致），退出 2 |
+| 还原后复验 | 两份被改文件均恢复到发布字节，`--engine-check` 重新退出 0 |
+
+发布包内没有 `settings.json`、`owner.json`、`backup\`、`logs\`、`evidence\`、`.git`、`*.log`，也没有 `scheme://user:pass@` 形式或 `password: <明文>` 形式的凭据；扫描只输出命中数与文件名，从不打印命中的内容。
+
+### 构建与复验
+
+```powershell
+pwsh -File .\release\Build-Release.ps1      # 发布 Desktop + 两种 CLI，组装 dist\*.zip 与 SHA256SUMS.txt
+pwsh -File .\release\Test-Release.ps1 -PackageDir D:\cab-release-test\cab-1.3.0-preview.1-win-x64
+```
+
+构建产物与解压/测试目录都在仓库外（默认为 `%SystemDrive%\cab-release-build`）；`dist\*.zip` 不入库，用上面的脚本可逐字节重建。
+
 ## 桌面应用
 
 **CAB Desktop（Windows Proxy Doctor Desktop 1.0）— 开发候选。** 基于 C#、.NET 8、WPF 与 CommunityToolkit.Mvvm。默认以普通用户身份运行。
@@ -85,8 +162,8 @@ flowchart LR
 | Claude 官方服务状态 | 候选已有状态接口检查；并非完整账户健康或资格判断 |
 | 隐私协议检查 | 部分历史/实时结果；未测路径保持未验证 |
 | 隔离事务恢复 | 真实调用审核过的回滚脚本；DPAPI 密封快照、完整证据判定；不写生产系统代理 |
-| 生产自动修复、全局网络阻断 | 尚未部署或完成验收 |
-| 安装包与代码签名 | 本地 win-x64 便携构建；未签名，无正式 MSI 发布 |
+| 生产自动修复、全局网络阻断 | 尚未实现、未验收：隔离恢复只在临时根下运行测试夹具，不写生产系统代理 |
+| 安装包与代码签名 | Preview 便携 ZIP 已提供；未签名、无 MSI，未做 Authenticode 签名 |
 
 ### 从候选源码构建
 
@@ -243,6 +320,21 @@ flowchart LR
 | 7. 应用连接稳定性、异常路径与 IP 一致性 | 仅普通 HTTPS 和公开服务状态可测；Claude 桌面、网页及异常路径的端到端保护未验收 |
 | 8. StarSky / Clash Verge 故障诊断与恢复 | 已有 Skill、托盘监测、隔离回滚；尚无适用于当前 StarSky 版本的官方自动重连接口及生产无人值守恢复 |
 
+## 已知限制（Preview）
+
+发布等级为 Preview 的直接原因如下，全部为**当前真实状态，不是待办措辞**：
+
+| 限制 | 具体现状 |
+| --- | --- |
+| **真实生产写入未实现** | `--engine-check` 只校验引擎；`--isolated-recovery` 在临时根下运行固定的 `V4_TEST_MODE` 夹具，只证明事务语义与拒绝逻辑。面向真实系统代理的自动修复尚未实现，也没有验收记录 |
+| **未签名** | 无 Authenticode 代码签名、无 MSI 安装包。SmartScreen 可能提示未知发布者，SHA-256 清单不等于签名 |
+| **供应商接口缺失** | StarSky 与 Clash Verge Rev（Mihomo）没有可用于自动重连/自动恢复的公开接口，相关恢复仍需要人工按提示操作 |
+| 恢复范围 | 只有 `engine\` 白名单内的三个脚本；缺少任一文件、任一字节被改、版本不兼容都会拒绝，不提供降级路径 |
+| 证据范围 | 仅覆盖已测路径。Loopback、DNS、IPv6、WebRTC 与真实应用数据面都没有取得生产级验收，Post 请求也只针对公开测试端点 |
+| 平台与运行时 | 只发布 Windows x64；WPF 窗口在发布包中未做自动化启动验收（本次交付没有启动 GUI，属于独立工作项） |
+
+因此：**本项目不承诺、也不会暗示「不会封号」。** 网络诊断能说明某条路径当前是否按预期工作，不能证明账户风险、地区资格或 Claude 侧的任何判定。账号与资格问题以 [Claude 官方服务状态](https://status.claude.com/) 与 [官方支持](https://support.claude.com/) 为准。
+
 ## 现场记录
 
 下图为历史客户端界面，已按 Skill 发布资料处理遮盖。不是当前网络状态。
@@ -295,16 +387,17 @@ CAB 采用主支、候选 PR 与独立工作分支协作开发。以下为 2026-
 
 ## 开发与验收
 
-截至 2026-11-25 的源代码和已报告测试记录：
+截至 2026-11-28 的源代码和已报告测试记录：
 
 | 工作线 | 证据对应版本 | 已记录的测试 | 发布状态 |
 | --- | --- | --- | --- |
-| Skill | `2e2b6c3` | 21 项故障分类；此前 `eb1d521` 另有 14 组诊断、24 组向导测试 | 主支 RC2 源码；新设备验收未完成 |
+| Release（发布包） | `cab-1.3.0-preview.1` | 24/24 独立验收：解压到仓库外目录后校验 734 个文件哈希、`--engine-check`、`--demo`、`--isolated-recovery`、删除与改字节两种篡改拒绝、发行物安全扫描 | **Preview**；未签名 |
+| Skill | `2e2b6c3` | 21 项故障分类；此前 `eb1d521` 另有 14 组诊断、24 组向导测试 | 随发布包分发；新设备验收未完成 |
 | V6.9 | `52df351`（说明提交 `fe8626d`） | 114/114 隔离回归、0 跳过、退出码 0；DPAPI 密封新快照 | Draft；未部署 |
-| Desktop | `ec92e36` | 27/27；隔离事务恢复证据 | Draft；未签名开发候选 |
+| Desktop | `ec92e36` | 27/27；隔离事务恢复证据 | 随发布包分发；未签名开发候选 |
 | Skill 恢复判定 | `ad88522` | 15/15 | Draft；未合并 |
 
-上述为各工作线已有测试记录，**不是合并后主支的统一 CI 结果**。本次主支文档整合没有重新执行 Windows 测试。完整发布前应对冻结候选进行回归、独立审查、隐私扫描和真实设备验收。
+上述为各工作线已有测试记录，**不是合并后主支的统一 CI 结果**。发布包的验收结果见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)；WPF 窗口启动、真实生产写入和真实设备回归仍未验收。完整发布前应对冻结候选进行统一回归、独立审查、隐私扫描和真实设备验收。
 
 | PR | 内容及关系 |
 | --- | --- |
@@ -320,7 +413,7 @@ CAB 采用主支、候选 PR 与独立工作分支协作开发。以下为 2026-
 - **Desktop：** 完善交互式逐项检测、可取消的持续监测、事件持久化、无障碍、故障恢复体验、正式安装包与签名。
 - **Skill：** 统一故障语义，继续真实 Agent 与新设备端到端验收。
 - **Engine：** 关闭历史安全问题，验证事务恢复、回滚与生产授权流程。
-- **Release：** 在冻结源码、统一回归、安全审查和真实设备验收完成后发布稳定版；现阶段不宣称已经完成所有需求。
+- **Release：** Preview 便携包已提供（自包含 Desktop + 两种 CLI、engine 白名单、诊断脚本、Skill），仍有未签名、真实生产写入未实现、供应商接口缺失三项限制；稳定版需在冻结源码、统一回归、安全审查、Authenticode 签名和真实设备验收完成后发布。
 
 ## 安全、许可证与贡献
 
@@ -328,6 +421,7 @@ CAB 采用主支、候选 PR 与独立工作分支协作开发。以下为 2026-
 
 - [仓库安全说明](SECURITY-NOTES.md)
 - [Skill 安全说明](skills/windows-proxy-doctor/SECURITY.md) 与 [MIT 许可证](skills/windows-proxy-doctor/LICENSE)
+- [发布说明](docs/RELEASE-NOTES.md) 与 [软件物料清单 SBOM.md](SBOM.md)
 - [V6.9 发布门槛](https://github.com/LYL-Z/windows-static-proxy-lab/blob/fe8626db729ec1c5fde4df3ea16d4b57a17658f4/proxy_v6/RELEASE-GATE-V6.md)
 - [桌面第三方声明](https://github.com/LYL-Z/windows-static-proxy-lab/blob/ec92e36422f0cee8f732ada5ee641281ac970502/desktop/THIRD-PARTY-NOTICES.md)
 
