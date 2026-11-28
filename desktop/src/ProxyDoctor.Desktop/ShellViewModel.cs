@@ -37,6 +37,29 @@ public partial class ShellViewModel : ObservableObject
     public ObservableCollection<CheckRow> Checks { get; } = new();
     public event Action<string>? AlertRequested;
 
+    // ------------------------------------------------------------------
+    // Home ("network control centre") presentation state.
+    // These values are derived once per refresh from the read-only result
+    // above. They are presentation only: nothing here probes, writes or
+    // changes diagnosis, monitoring or recovery behaviour.
+    // ------------------------------------------------------------------
+    [ObservableProperty] private string _homeHeadline = "尚未检查";
+    [ObservableProperty] private string _homeTone = "Idle";
+    [ObservableProperty] private string _homeBadge = "等待采样";
+    [ObservableProperty] private string _homeDetail = "还没有只读检查结果。点“立即诊断”读取这台电脑的当前状态，不会修改任何设置。";
+    [ObservableProperty] private string _homeMeta = "尚未检测 · 只读采样每 20 秒";
+    [ObservableProperty] private string _anomalyDetail = "路径段与监测通道还没有采样。";
+    [ObservableProperty] private string _latestAlert = "本次会话还没有告警。";
+    [ObservableProperty] private string _latestAlertMeta = "监测事件窗口为空。";
+    [ObservableProperty] private string _coverageText = "0/5 条路径有证据";
+    [ObservableProperty] private string _diagnoseLabel = "立即诊断";
+    [ObservableProperty] private int _anomalyCount;
+    [ObservableProperty] private int _coveragePercent;
+
+    /// <summary>Five fixed path segments, in application order. Unknown is an explicit state.</summary>
+    public ObservableCollection<PathRow> PathRows { get; } = new();
+
+
     /// <summary>
     /// F72: set by the window. It must show the same consent text a person would see
     /// on the CLI or in the Skill and return true only after they clicked confirm.
@@ -102,6 +125,10 @@ public partial class ShellViewModel : ObservableObject
         Section = "overview";
     }
 
+    partial void OnStatusChanged(string value) => RefreshHome();
+
+    partial void OnBusyChanged(bool value) => RefreshHome();
+
     public void StartMonitor()
     {
         if (Interlocked.CompareExchange(ref _monitorStarted, 1, 0) != 0) return;
@@ -114,6 +141,7 @@ public partial class ShellViewModel : ObservableObject
         _ = PollAsync(MonitorEngine.UpstreamHttps, SampleHttpsAsync);
         Monitor = "本地每 20 秒采样。地址变化会提示补测。上游 HTTPS 每 90 秒采样。协议检查按需执行。";
         PersistEvent("监测已开始。");
+        RefreshHome();
     }
 
     public void StopMonitor()
@@ -408,6 +436,7 @@ public partial class ShellViewModel : ObservableObject
         if (!replaceRemote)
         {
             RenderClientLine();
+            RefreshHome();
             return;
         }
         Probes = string.Join("\n", report.Probes.Select(item =>
@@ -417,6 +446,7 @@ public partial class ShellViewModel : ObservableObject
         Capabilities = string.Join("\n", report.Capabilities.Select(item => $"{item.State}  {item.Name}：{item.Detail}"));
         Events = FormatEvents(report.Events);
         RenderClientLine();
+        RefreshHome();
     }
 
     private void ReplaceChecks(IReadOnlyList<CheckResult> checks)
@@ -484,6 +514,7 @@ public partial class ShellViewModel : ObservableObject
         Channels = string.Join("\n", snapshot.Channels.Select(Line));
         RenderMonitorEvents();
         RenderClientLine();
+        RefreshHome();
     }
 
     private void RenderMonitorEvents()
@@ -596,6 +627,227 @@ public partial class ShellViewModel : ObservableObject
         }
     }
 
+    // ------------------------------------------------------------------
+    // Home refresh. Called after every read-only sample and from the
+    // one-second monitor tick (RenderChannels). It recomputes display text
+    // only; it never samples, writes or authorises anything.
+    // ------------------------------------------------------------------
+    private void RefreshHome()
+    {
+        DiagnoseLabel = Busy ? "正在检查…" : "立即诊断";
+
+        var report = _latestLocal;
+        var elapsed = report is null ? (TimeSpan?)null : DateTimeOffset.Now - report.SampledAt;
+        HomeMeta = Demo
+            ? "演示数据 · 不是这台电脑的实时结果"
+            : report is null
+                ? "尚未检测 · 只读采样每 20 秒"
+                : $"最近检测 {report.SampledAt:HH:mm:ss} · {Age(elapsed ?? TimeSpan.Zero)} · 只读";
+
+        var rows = BuildPathRows();
+        RenderPathRows(rows);
+
+        var known = rows.Count(row => !string.Equals(row.Tone, "Unknown", StringComparison.Ordinal));
+        CoverageText = $"{known}/{rows.Count} 条路径有证据";
+        CoveragePercent = rows.Count == 0 ? 0 : known * 100 / rows.Count;
+
+        var channels = _monitorEngine.Snapshot(DateTimeOffset.Now).Channels;
+        var channelFaults = channels.Count(channel =>
+            channel.SampledAt is not null && !channel.Expired && channel.DisplayState == EvidenceState.Fault);
+        AnomalyCount = rows.Count(row => row.Tone == "Fault") + channelFaults;
+        AnomalyDetail = AnomalyCount == 0
+            ? "路径段和监测通道都没有故障证据；Unknown 不计入正常。"
+            : "按路径段与监测通道统计；Unknown 不计入正常，也不计入故障。";
+
+        var events = _monitorEngine.Events;
+        if (events.Count == 0)
+        {
+            LatestAlert = "本次会话还没有告警。";
+            LatestAlertMeta = "监测事件窗口为空。";
+        }
+        else
+        {
+            var last = events[events.Count - 1];
+            LatestAlert = last.Detail;
+            LatestAlertMeta = $"{last.At:HH:mm:ss} · {EventKindLabel(last.Kind)}";
+        }
+
+        DescribeHeadline(report, elapsed);
+    }
+
+    private static string EventKindLabel(string kind) =>
+        kind switch
+        {
+            MonitorEngine.EventSample => "采样",
+            MonitorEngine.EventStart => "开始",
+            MonitorEngine.EventPause => "暂停",
+            MonitorEngine.EventStop => "停止",
+            _ => kind
+        };
+
+    private void DescribeHeadline(DiagnosticReport? report, TimeSpan? elapsed)
+    {
+        if (Demo)
+        {
+            HomeHeadline = "演示数据";
+            HomeTone = "Unknown";
+            HomeBadge = "不是实时结果";
+            HomeDetail = "演示模式使用固定样例，不读取这台电脑的网络设置。";
+            return;
+        }
+        if (Busy)
+        {
+            HomeHeadline = "正在检查";
+            HomeTone = "Idle";
+            HomeBadge = "读取中";
+            HomeDetail = "只读读取系统代理、进程、监听和探测；不会修改任何设置。";
+            return;
+        }
+        if (report is null || !Sampled)
+        {
+            HomeHeadline = "尚未检查";
+            HomeTone = "Idle";
+            HomeBadge = "等待采样";
+            HomeDetail = "还没有只读检查结果。点“立即诊断”读取这台电脑的当前状态，不会修改任何设置。";
+            return;
+        }
+        if (Status == "读取失败")
+        {
+            HomeHeadline = "这次读取没有完成";
+            HomeTone = "Fault";
+            HomeBadge = "读取失败";
+            HomeDetail = "这次读取没有完成。系统设置没有被修改。";
+            return;
+        }
+        var stale = elapsed is { } age && age > MonitorEngine.LocalHeartbeat.Ttl;
+        var (headline, tone, badge) = Status switch
+        {
+            nameof(FaultClass.Aligned) => ("本地路径一致", "Partial", "部分证据"),
+            nameof(FaultClass.ProxyDrift) => ("代理配置不一致", "Fault", "异常"),
+            nameof(FaultClass.CoreDown) => ("代理核心未就绪", "Fault", "异常"),
+            nameof(FaultClass.FirstHopDown) => ("首跳没有就绪", "Fault", "异常"),
+            nameof(FaultClass.UserOff) => ("代理已关闭", "Idle", "用户关闭"),
+            nameof(FaultClass.ObservedOff) => ("代理处于关闭状态", "Unknown", "观察中"),
+            _ => ("还无法判断", "Unknown", "证据不足")
+        };
+        HomeHeadline = headline;
+        HomeTone = tone;
+        HomeBadge = stale ? badge + " · 已过期" : badge;
+        HomeDetail = Advice;
+    }
+
+    private IReadOnlyList<PathRow> BuildPathRows()
+    {
+        var rows = new List<PathRow>(5);
+        var report = _latestLocal;
+        if (Demo)
+        {
+            const string demo = "演示样例，不是这台电脑的读数。";
+            rows.Add(new PathRow("系统代理", "127.0.0.1:7897", "Unknown", demo));
+            rows.Add(new PathRow("本地核心", "在监听", "Unknown", demo));
+            rows.Add(new PathRow("首跳", "在监听", "Unknown", demo));
+            rows.Add(new PathRow("TUN", "Unknown", "Unknown", "这一版不读取 TUN/虚拟网卡状态。"));
+            rows.Add(new PathRow("出口", "HTTPS 可达", "Unknown", demo));
+            return rows;
+        }
+        if (report is null)
+        {
+            const string waiting = "还没有只读采样。";
+            rows.Add(new PathRow("系统代理", "Unknown", "Unknown", waiting));
+            rows.Add(new PathRow("本地核心", "Unknown", "Unknown", waiting));
+            rows.Add(new PathRow("首跳", "Unknown", "Unknown", waiting));
+            rows.Add(new PathRow("TUN", "Unknown", "Unknown", "这一版不读取 TUN/虚拟网卡状态。"));
+            rows.Add(new PathRow("出口", "Unknown", "Unknown", "还没有上游 HTTPS 采样。"));
+            return rows;
+        }
+        rows.Add(DescribeProxySelection(report));
+        rows.Add(DescribeCore(report));
+        rows.Add(DescribeFirstHop(report.Observation));
+        rows.Add(new PathRow("TUN", "Unknown", "Unknown", "这一版不读取 TUN/虚拟网卡状态，未采集就不写成正常。"));
+        rows.Add(DescribeEgress());
+        return rows;
+    }
+
+    private static PathRow DescribeProxySelection(DiagnosticReport report)
+    {
+        var selection = report.ProxySelection;
+        if (selection == "OFF")
+            return new PathRow("系统代理", "OFF", "Idle",
+                report.AutomaticProxySet
+                    ? "开关关闭，但设置了自动配置脚本，需要人工确认。"
+                    : "HKCU ProxyEnable=0，未设置自动配置脚本。");
+        if (selection.StartsWith("127.0.0.1:", StringComparison.Ordinal))
+            return new PathRow("系统代理", selection, "Partial", "指向本机回环端口。这只说明选择，不说明这条路径可用。");
+        if (selection == "TARGET_OTHER")
+            return new PathRow("系统代理", "TARGET_OTHER", "Unknown", "不是本机回环地址，本程序不继续判断上游。");
+        return new PathRow("系统代理", "Unknown", "Unknown", "注册表读取完整度不足，不能当成已关闭。");
+    }
+
+    private static PathRow DescribeCore(DiagnosticReport report)
+    {
+        var observation = report.Observation;
+        if (observation.CoreRunning is null || observation.MixedPortOpen is null)
+            return new PathRow("本地核心", "Unknown", "Unknown", "进程或监听证据不完整，不能判断核心是否就绪。");
+        if (observation.CoreRunning == true && observation.MixedPortOpen == true)
+        {
+            var core = report.Listeners.FirstOrDefault(listener =>
+                listener.ProcessName is "verge-mihomo" or "mihomo");
+            var detail = core is null
+                ? "核心进程在运行，回环上有代理监听；监听正常不等于上游可用。"
+                : $"127.0.0.1:{core.Port}（{core.ProcessName}）在监听；监听正常不等于上游可用。";
+            return new PathRow("本地核心", "在监听", "Partial", detail);
+        }
+        return new PathRow("本地核心", "未就绪", "Fault", "核心进程或回环监听缺失。先看进程和端口，不要先改 Windows 代理。");
+    }
+
+    private static PathRow DescribeFirstHop(FaultObservation observation)
+    {
+        if (observation.FirstHopOpen == true)
+            return new PathRow("首跳", "在监听", "Partial", "发现首跳进程在回环上监听。首跳正常不等于默认路径可用。");
+        if (observation.FirstHopExpected == true)
+            return new PathRow("首跳", "未监听", "Fault", "发现 StarSky 或 magicspeed，但首跳没有在监听。分开检查首跳，不要当成核心故障。");
+        if (observation.FirstHopExpected == false)
+            return new PathRow("首跳", "未部署", "Idle", "没有发现 StarSky 或 magicspeed 进程，这次不需要首跳。");
+        return new PathRow("首跳", "Unknown", "Unknown", "首跳证据不完整。");
+    }
+
+    private PathRow DescribeEgress()
+    {
+        var upstream = _monitorEngine.Read(MonitorEngine.UpstreamChannelId, DateTimeOffset.Now);
+        if (upstream.SampledAt is null)
+            return new PathRow("出口", "Unknown", "Unknown", "还没有上游 HTTPS 采样。");
+        if (upstream.Expired)
+            return new PathRow("出口", "Unknown", "Unknown", $"上次 HTTPS 样本 {upstream.SampledAt:HH:mm:ss} 已过期，等待补采。");
+        var at = upstream.SampledAt.Value.ToString("HH:mm:ss");
+        // The home table is a summary; the exact probe evidence stays on the checks page.
+        return upstream.DisplayState switch
+        {
+            EvidenceState.Verified => new PathRow("出口", "HTTPS 可达", "Verified", $"默认路径 HTTPS 探测通过（{at}）。逐项结果在检查页。"),
+            EvidenceState.Fault => new PathRow("出口", "不可达", "Fault", $"默认路径 HTTPS 探测失败（{at}）。逐项结果在检查页。"),
+            EvidenceState.Partial => new PathRow("出口", "部分可达", "Partial", $"部分目标未通过（{at}）。逐项结果在检查页。"),
+            _ => new PathRow("出口", "Unknown", "Unknown", "上游 HTTPS 证据不足。逐项结果在检查页。")
+        };
+    }
+
+    private void RenderPathRows(IReadOnlyList<PathRow> rows)
+    {
+        var unchanged = PathRows.Count == rows.Count;
+        for (var index = 0; unchanged && index < rows.Count; index++)
+            unchanged = PathRows[index] == rows[index];
+        if (unchanged) return;
+        PathRows.Clear();
+        foreach (var row in rows) PathRows.Add(row);
+    }
+
+    private static string Age(TimeSpan elapsed) =>
+        elapsed.TotalSeconds switch
+        {
+            < 10 => "刚刚",
+            < 60 => $"{(int)elapsed.TotalSeconds} 秒前",
+            < 3600 => $"{(int)elapsed.TotalMinutes} 分钟前",
+            _ => $"{(int)elapsed.TotalHours} 小时前"
+        };
+
     private static string FormatRun(RecoveryResult run)
     {
         var header = run.AuthorizationRefused
@@ -624,3 +876,6 @@ public partial class ShellViewModel : ObservableObject
 }
 
 public sealed record CheckRow(string Id, string Name, string Evidence, string State, string Detail, string Purpose);
+
+/// <summary>One segment of the home path table. Tone: Verified / Partial / Fault / Unknown / Idle.</summary>
+public sealed record PathRow(string Label, string State, string Tone, string Detail);
