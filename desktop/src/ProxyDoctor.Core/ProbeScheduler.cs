@@ -68,7 +68,8 @@ public sealed record ProbeResult(
     {
         ErrorKind = Received ? null : ErrorKind?.ToString(),
         Attempts = Attempts,
-        Shared = Dispatch != ProbeDispatch.Fresh
+        Shared = Dispatch != ProbeDispatch.Fresh,
+        SampledAt = SampledAt
     };
 }
 
@@ -118,6 +119,20 @@ public sealed class ProbeScheduler : IDisposable
     /// <summary>Per-probe counters and the perf window rendered in the shared contract shape.</summary>
     public ProbeMetrics Metrics { get; } = new();
 
+    /// <summary>Timestamped evidence with a TTL; a hit is reported as <see cref="ProbeDispatch.CacheHit"/>.</summary>
+    public ProbeEvidenceCache Evidence { get; } = new();
+
+    /// <summary>
+    /// Reuse window for evidence.  Zero switches the cache off (every call measures).
+    /// The window is also the idempotency-key window, so a hit can never cross a window
+    /// boundary and stale evidence cannot be dressed up as the current sample.
+    /// </summary>
+    public TimeSpan EvidenceTtl
+    {
+        get => Evidence.Ttl;
+        set => Evidence.Ttl = value;
+    }
+
     /// <summary>Requests that were started by this process.</summary>
     public long FreshRuns => Interlocked.Read(ref _fresh);
 
@@ -134,6 +149,19 @@ public sealed class ProbeScheduler : IDisposable
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
+
+        var now = DateTimeOffset.Now;
+        var cacheWindow = EvidenceTtl;
+        if (cacheWindow > TimeSpan.Zero)
+        {
+            var idempotencyKey = request.IdempotencyKey(cacheWindow, now);
+            if (Evidence.TryGet(idempotencyKey, now, out var cached, out var expired))
+            {
+                Metrics.CountCacheHit();
+                return cached with { Dispatch = ProbeDispatch.CacheHit };
+            }
+            if (expired) Metrics.CountCacheExpired();
+        }
 
         Flight flight;
         var started = false;
@@ -222,6 +250,9 @@ public sealed class ProbeScheduler : IDisposable
                     result.FirstFailureKind,
                     HeadersOnly: request.Completion == HttpCompletionOption.ResponseHeadersRead,
                     result.SampledAt));
+                var cacheWindow = EvidenceTtl;
+                if (cacheWindow > TimeSpan.Zero && result.Received)
+                    Evidence.Store(request.IdempotencyKey(cacheWindow, DateTimeOffset.Now), result, DateTimeOffset.Now);
                 return result;
             }
         }

@@ -21,6 +21,13 @@ public sealed record ProbeFact(string Target, int? StatusCode, long ElapsedMs, s
 
     /// <summary>True when the sample came from a request another caller had already started.</summary>
     public bool Shared { get; init; }
+
+    /// <summary>
+    /// When the network exchange behind this fact actually happened.  It differs from the
+    /// time the fact was read when the evidence came from the cache inside its TTL, which is
+    /// what stops cached evidence from being reported with a fresh timestamp.
+    /// </summary>
+    public DateTimeOffset? SampledAt { get; init; }
 }
 
 public sealed record CapabilityFact(string Name, EvidenceState State, string Detail);

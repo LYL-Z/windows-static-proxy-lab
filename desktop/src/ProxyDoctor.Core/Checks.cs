@@ -89,9 +89,16 @@ public static class CheckRunner
         var any = probes.Any(item => item.StatusCode is not null);
         var all = probes.Count > 0 && probes.All(item => item.StatusCode is >= 200 and <= 399);
         var state = all ? EvidenceState.Verified : any ? EvidenceState.Partial : EvidenceState.Unknown;
+        // Report the exchange time of the evidence, not the time it was read: a cached fact
+        // keeps its own SampledAt, so a reused sample cannot look like a new one here.
+        var sampledAt = probes
+            .Where(item => item.SampledAt is not null)
+            .Select(item => item.SampledAt!.Value)
+            .DefaultIfEmpty(at)
+            .Min();
         return new CheckResult("https", "HTTPS", "分别记录每个目标。一个站点的响应不能代表其他站点或所有应用。",
             "HttpClient 默认代理，只读响应头。90 秒周期采样看不到更短的中断。", state,
-            detail + "。这只说明这次默认代理路径，不是整机保护。", at, false);
+            detail + "。这只说明这次默认代理路径，不是整机保护。", sampledAt, false);
     }
 
     private static async Task<CheckResult> Claude(DateTimeOffset at, CancellationToken cancellationToken)
