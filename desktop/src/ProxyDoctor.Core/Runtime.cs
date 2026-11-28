@@ -123,32 +123,29 @@ public static class LiveChecks
     {
         const string target = "https://status.claude.com/api/v2/status.json";
         ProbeTransport.Shared.RefreshForProxyState();
-        // ResponseContentRead: the body is small and reading it inside the deadline keeps
-        // the body read under the same 8 s bound the old HttpClient.Timeout gave it.
-        using var probe = await ProbeHttp.SendAsync(target, ProbeDeadlines.Default.Status,
-            HttpCompletionOption.ResponseContentRead, cancellationToken);
-        if (!probe.Received)
-        {
-            return new ProbeFact(target, null, probe.ElapsedMs, probe.ErrorTypeName, "官方状态接口，不是账户资格")
-            {
-                ErrorKind = probe.ErrorKind?.ToString()
-            };
-        }
+        // ResponseContentRead: the body is small and reading it under the deadline keeps
+        // the body read inside the same 8 s bound the old HttpClient.Timeout gave it.
+        var result = await ProbeScheduler.Shared.RunAsync(
+            new ProbeRequest(target, HttpsProbe.Via, ProbeDeadlines.Default.Status,
+                HttpCompletionOption.ResponseContentRead,
+                message => message.Content.ReadAsStringAsync()),
+            cancellationToken);
+        var fact = result.ToProbeFact("官方状态接口，不是账户资格");
+        if (!result.Received) return fact;
+        if (result.BodyErrorType is not null)
+            return fact with { Error = result.BodyErrorType, ErrorKind = ProbeErrorKind.RemoteAnomaly.ToString() };
         try
         {
-            var body = await probe.Message!.Content.ReadAsStringAsync(CancellationToken.None);
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonDocument.Parse(result.Body ?? "");
             var description = document.RootElement.GetProperty("status").GetProperty("description").GetString();
-            return new ProbeFact(target, probe.StatusCode, probe.ElapsedMs, description, "官方状态接口，不是账户资格");
+            // Existing semantics: for this endpoint the description travels in Error.
+            return fact with { Error = description };
         }
-        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or ArgumentNullException)
         {
-            // Response arrived, payload did not say what this endpoint documents: a remote
-            // anomaly, not a transport failure.
-            return new ProbeFact(target, probe.StatusCode, probe.ElapsedMs, ex.GetType().Name, "官方状态接口，不是账户资格")
-            {
-                ErrorKind = ProbeErrorKind.RemoteAnomaly.ToString()
-            };
+            // A response arrived but the payload did not say what this endpoint documents:
+            // a remote anomaly, not a transport failure.
+            return fact with { Error = ex.GetType().Name, ErrorKind = ProbeErrorKind.RemoteAnomaly.ToString() };
         }
     }
 

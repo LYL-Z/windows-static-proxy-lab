@@ -15,6 +15,12 @@ public sealed record ProbeFact(string Target, int? StatusCode, long ElapsedMs, s
     /// keeps the exception type name every existing caller and report already shows.
     /// </summary>
     public string? ErrorKind { get; init; }
+
+    /// <summary>How many attempts this sample cost (1 when the first attempt produced the evidence).</summary>
+    public int Attempts { get; init; } = 1;
+
+    /// <summary>True when the sample came from a request another caller had already started.</summary>
+    public bool Shared { get; init; }
 }
 
 public sealed record CapabilityFact(string Name, EvidenceState State, string Detail);
@@ -246,6 +252,9 @@ public sealed record RawListeners(IReadOnlyList<(int Port, string ProcessName, b
 
 public static class HttpsProbe
 {
+    /// <summary>The probe path this class always used: the system proxy.</summary>
+    public const string Via = "system-proxy";
+
     public static async Task<IReadOnlyList<ProbeFact>> SampleAsync(CancellationToken cancellationToken)
     {
         string[] targets = ["https://www.baidu.com", "https://github.com"];
@@ -257,14 +266,10 @@ public static class HttpsProbe
         {
             // Headers only: the evidence has always been "did the request get a status",
             // and downloading a page body would change what the measured latency means.
-            using var probe = await ProbeHttp.SendAsync(target, ProbeDeadlines.Default.Https,
-                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-            results.Add(probe.Received
-                ? new ProbeFact(target, probe.StatusCode, probe.ElapsedMs, null, "HttpClient 默认代理")
-                : new ProbeFact(target, null, probe.ElapsedMs, probe.ErrorTypeName, "HttpClient 默认代理")
-                {
-                    ErrorKind = probe.ErrorKind?.ToString()
-                });
+            var result = await ProbeScheduler.Shared.RunAsync(
+                new ProbeRequest(target, Via, ProbeDeadlines.Default.Https, HttpCompletionOption.ResponseHeadersRead),
+                cancellationToken);
+            results.Add(result.ToProbeFact("HttpClient 默认代理"));
         }
         return results;
     }
