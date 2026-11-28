@@ -1,4 +1,4 @@
-﻿namespace ProxyDoctor;
+namespace ProxyDoctor;
 
 /// <summary>How a probe result was produced.</summary>
 public enum ProbeDispatch
@@ -48,11 +48,16 @@ public sealed record ProbeResult(
     string? Body,
     string? BodyErrorType,
     int Attempts,
+    bool FirstAttemptFailed,
+    ProbeErrorKind? FirstFailureKind,
     ProbeDispatch Dispatch,
     DateTimeOffset SampledAt)
 {
     /// <summary>The response the probe received, or the failure it hit.  Null only on success.</summary>
     public string? Failure => Received ? null : ErrorTypeName ?? "no response";
+
+    /// <summary>True when a retry produced the evidence; <see cref="FirstFailureKind"/> says what the first attempt hit.</summary>
+    public bool RecoveredByRetry => Attempts > 1 && Received;
 
     /// <summary>
     /// Evidence shape the UI already consumes.  Semantics are preserved exactly:
@@ -90,19 +95,28 @@ public sealed class ProbeScheduler : IDisposable
     private readonly Dictionary<string, DateTimeOffset> _nextStart = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _concurrency;
     private readonly TimeSpan _minInterval;
+    private readonly ProbeRetryPolicy _retryPolicy;
     private long _shared;
     private long _fresh;
 
-    public ProbeScheduler(int maxConcurrent = MaxConcurrent, TimeSpan? minIntervalPerKey = null)
+    public ProbeScheduler(int maxConcurrent = MaxConcurrent, TimeSpan? minIntervalPerKey = null, ProbeRetryPolicy? retryPolicy = null)
     {
         if (maxConcurrent < 1) throw new ArgumentOutOfRangeException(nameof(maxConcurrent));
         _concurrency = new SemaphoreSlim(maxConcurrent, maxConcurrent);
         _minInterval = minIntervalPerKey ?? MinIntervalPerKey;
         if (_minInterval < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(minIntervalPerKey));
+        _retryPolicy = retryPolicy ?? ProbeRetryPolicy.Default;
+        if (_retryPolicy.MaxAttempts < 1) throw new ArgumentOutOfRangeException(nameof(retryPolicy));
     }
 
     /// <summary>The process-wide scheduler used by every probe surface.</summary>
     public static ProbeScheduler Shared { get; } = new();
+
+    /// <summary>The retry policy in force (exposed so a report can state what it measured).</summary>
+    public ProbeRetryPolicy RetryPolicy => _retryPolicy;
+
+    /// <summary>Per-probe counters and the perf window rendered in the shared contract shape.</summary>
+    public ProbeMetrics Metrics { get; } = new();
 
     /// <summary>Requests that were started by this process.</summary>
     public long FreshRuns => Interlocked.Read(ref _fresh);
@@ -119,6 +133,7 @@ public sealed class ProbeScheduler : IDisposable
     public async Task<ProbeResult> RunAsync(ProbeRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
 
         Flight flight;
         var started = false;
@@ -178,9 +193,37 @@ public sealed class ProbeScheduler : IDisposable
         try
         {
             await RespectIntervalAsync(request.Key, cancellationToken).ConfigureAwait(false);
-            using var probe = await ProbeHttp.SendAsync(request.Target, request.Deadline, request.Completion, cancellationToken)
-                .ConfigureAwait(false);
-            return await BuildAsync(request, probe, cancellationToken).ConfigureAwait(false);
+
+            var attempts = 0;
+            ProbeResponse probe;
+            while (true)
+            {
+                attempts++;
+                probe = await ProbeHttp.SendAsync(request.Target, request.Deadline, request.Completion, cancellationToken)
+                    .ConfigureAwait(false);
+                if (probe.Received) break;
+                if (attempts >= _retryPolicy.MaxAttempts) break;
+                if (!ProbeRetryPolicy.IsRetryable(probe.ErrorKind)) break;
+                await Task.Delay(_retryPolicy.DelayFor(attempts), cancellationToken).ConfigureAwait(false);
+            }
+
+            using (probe)
+            {
+                var result = await BuildAsync(request, probe, attempts, cancellationToken).ConfigureAwait(false);
+                Metrics.Add(new ProbeSample(
+                    result.Target,
+                    result.Via,
+                    result.Received,
+                    result.StatusCode,
+                    result.ElapsedMs,
+                    result.ErrorKind,
+                    result.Attempts,
+                    result.FirstAttemptFailed,
+                    result.FirstFailureKind,
+                    HeadersOnly: request.Completion == HttpCompletionOption.ResponseHeadersRead,
+                    result.SampledAt));
+                return result;
+            }
         }
         finally
         {
@@ -188,7 +231,7 @@ public sealed class ProbeScheduler : IDisposable
         }
     }
 
-    private static async Task<ProbeResult> BuildAsync(ProbeRequest request, ProbeResponse probe, CancellationToken cancellationToken)
+    private static async Task<ProbeResult> BuildAsync(ProbeRequest request, ProbeResponse probe, int attempts, CancellationToken cancellationToken)
     {
         string? body = null;
         string? bodyError = null;
@@ -214,7 +257,9 @@ public sealed class ProbeScheduler : IDisposable
             probe.ErrorTypeName,
             body,
             bodyError,
-            Attempts: 1,
+            Attempts: attempts,
+            FirstAttemptFailed: attempts > 1,
+            FirstFailureKind: attempts > 1 ? probe.ErrorKind : null,
             ProbeDispatch.Fresh,
             DateTimeOffset.Now);
     }
