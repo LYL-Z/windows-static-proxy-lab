@@ -11,7 +11,7 @@
     <AssemblyName>ProxyDoctor</AssemblyName>
     <Product>CAB Desktop</Product>
     <Version>1.3.0</Version>
-    <Description>CAB</Description>
+    <Description>CAB — Claude 防封 (Claude Anti-Ban)</Description>
     <ApplicationIcon />
   </PropertyGroup>
   <ItemGroup>
