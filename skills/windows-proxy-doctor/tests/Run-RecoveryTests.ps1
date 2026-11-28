@@ -147,7 +147,7 @@ try {
 # 'RECOVER-ISOLATED OFF' matched a target of 'off' once -eq (case-insensitive) applied,
 # so the fixture now derives host-independent wrong phrases.
 $wrongs = @(
-    'RECOVER-ISOLATED 127.0.0.1:1',
+    ('RECOVER-ISOLATED-X ' + $target),
     ('RECOVER-ISOLATED ' + $target + '-x'),
     ('recover-isolated ' + $target),
     'YES',
@@ -164,15 +164,18 @@ foreach ($wrong in $wrongs) {
 
     Check 'tampered-engine-is-refused' {
         $tamper = Join-Path $engine 'proxy_v4\lib\V4.ps1'
-        $original = [System.IO.File]::ReadAllText($tamper)
+        # Byte-exact backup: restoring through text would change the BOM/line endings and
+    # leave the file failing its manifest hash, which then broke every later test that
+    # needs a valid engine (this is what turned one defect into three PS7 failures).
+    $originalBytes = [System.IO.File]::ReadAllBytes($tamper)
         try {
-            [System.IO.File]::WriteAllText($tamper, $original + "`r`n# tampered`r`n")
+            [System.IO.File]::WriteAllBytes($tamper, ($originalBytes + [byte[]](13,10,35,32,116,97,109,112,101,114,101,100,13,10)))
             $run = Invoke-Entry $app $phrase
             Assert-True ($run.Exit -eq 1) ('tampered engine exit=' + $run.Exit)
             Assert-True ($run.Result.ScriptStarted -eq $false) 'tampered engine started a script'
             Assert-True (($run.Result.Detail -join ' ') -match 'SHA-256|reviewed|whitelist') 'tampered engine refusal is not specific'
         } finally {
-            [System.IO.File]::WriteAllText($tamper, $original)
+            [System.IO.File]::WriteAllBytes($tamper, $originalBytes)
         }
     }
 
