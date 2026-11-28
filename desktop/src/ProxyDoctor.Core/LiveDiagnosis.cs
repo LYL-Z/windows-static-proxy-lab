@@ -8,7 +8,14 @@ public sealed record ListenerFact(int Port, string ProcessName, bool Loopback)
     public bool Ipv4 { get; init; } = true;
 }
 
-public sealed record ProbeFact(string Target, int? StatusCode, long ElapsedMs, string? Error, string PathLabel);
+public sealed record ProbeFact(string Target, int? StatusCode, long ElapsedMs, string? Error, string PathLabel)
+{
+    /// <summary>
+    /// Classification of <see cref="Error"/> (null on success).  Additive: <see cref="Error"/>
+    /// keeps the exception type name every existing caller and report already shows.
+    /// </summary>
+    public string? ErrorKind { get; init; }
+}
 
 public sealed record CapabilityFact(string Name, EvidenceState State, string Detail);
 
@@ -257,7 +264,10 @@ public static class HttpsProbe
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
-                results.Add(new ProbeFact(target, null, watch.ElapsedMilliseconds, ex.GetType().Name, "HttpClient 默认代理"));
+                results.Add(new ProbeFact(target, null, watch.ElapsedMilliseconds, ex.GetType().Name, "HttpClient 默认代理")
+                {
+                    ErrorKind = ProbeClassifier.Classify(ex).ToString()
+                });
             }
         }
         return results;

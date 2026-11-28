@@ -135,7 +135,10 @@ public static class LiveChecks
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException)
         {
             return new ProbeFact("https://status.claude.com/api/v2/status.json", null, watch.ElapsedMilliseconds,
-                ex.GetType().Name, "官方状态接口，不是账户资格");
+                ex.GetType().Name, "官方状态接口，不是账户资格")
+            {
+                ErrorKind = ProbeClassifier.Classify(ex).ToString()
+            };
         }
     }
 
