@@ -75,7 +75,58 @@ function Find-EngineRoot([string]$Root) {
     return $null
 }
 
-function Get-Sha256([string]$Path) { return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash }
+# The reviewed SHA-256 of the raw file bytes, upper-case hex like the manifest.
+#
+# Pure .NET on purpose, not Get-FileHash. Get-FileHash is a Microsoft.PowerShell.Utility
+# command, and that command disappears whenever the module path does not match the host: a
+# PowerShell 7 parent hands its own $PSHOME\Modules on to a 5.1 child, 5.1 then picks the 7
+# manifest first, cannot load it, and Get-FileHash does not resolve. The entry died with
+# CommandNotFoundException before it wrote its JSON, so a caller could not tell "refused"
+# from "never ran". [System.Security.Cryptography.SHA256] ships in the base class library of
+# both hosts and needs no module.
+#
+# It never degrades and never guesses: an empty path, a missing path, an unreadable path, a
+# reparse point, a directory or a read that does not produce 32 bytes throws a readable
+# error, and the caller turns that into a refusal. Returning an empty or partial digest would
+# be the one dangerous outcome, because the strict comparison downstream would then be handed
+# something that is not evidence.
+function Get-Sha256([string]$Path) {
+    if ([string]::IsNullOrWhiteSpace($Path)) { throw 'SHA-256 refused: the path is empty' }
+    $stream = $null
+    $sha = $null
+    $bytes = $null
+    try {
+        try { $attributes = [System.IO.File]::GetAttributes($Path) }
+        catch { throw ('SHA-256 refused: cannot inspect <' + $Path + '>: ' + $_.Exception.GetType().Name) }
+        if (($attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+            throw ('SHA-256 refused: <' + $Path + '> is a reparse point')
+        }
+        if (($attributes -band [System.IO.FileAttributes]::Directory) -ne 0) {
+            throw ('SHA-256 refused: <' + $Path + '> is a directory, not a file')
+        }
+        try {
+            $stream = [System.IO.File]::Open($Path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read,
+                [System.IO.FileShare]::Read)
+        } catch {
+            throw ('SHA-256 refused: cannot open <' + $Path + '> for reading: ' + $_.Exception.GetType().Name)
+        }
+        try {
+            $sha = [System.Security.Cryptography.SHA256]::Create()
+            $bytes = $sha.ComputeHash($stream)
+        } catch {
+            throw ('SHA-256 refused: cannot hash <' + $Path + '>: ' + $_.Exception.GetType().Name)
+        }
+    } finally {
+        # The stream and the hash object are released even on the refusal paths above; a
+        # leaked handle would keep the engine file open and block the next verification.
+        if ($null -ne $sha) { try { $sha.Dispose() } catch { } }
+        if ($null -ne $stream) { try { $stream.Dispose() } catch { } }
+    }
+    if ($null -eq $bytes -or $bytes.Length -ne 32) {
+        throw ('SHA-256 refused: <' + $Path + '> did not yield a 32-byte digest')
+    }
+    return ([System.BitConverter]::ToString($bytes)).Replace('-', '')
+}
 
 function Get-LfSha256([string]$Path) {
     $text = [System.IO.File]::ReadAllText($Path).Replace("`r`n", "`n").Replace("`r", "`n")
@@ -165,12 +216,28 @@ function Test-EnginePackage([string]$EngineRoot) {
             $found.Add('engine file is a reparse point: ' + $relative)
             continue
         }
-        $actual = Get-Sha256 $full
+        try { $actual = Get-Sha256 $full }
+        catch {
+            # A digest that cannot be computed is a refusal, never a pass: the comparison
+            # below must only ever see a real 64-character digest.
+            $found.Add('cannot verify SHA-256 for ' + $relative + ': ' + $_.Exception.Message)
+            continue
+        }
         if (-not $actual.Equals([string]$entry.sha256, [StringComparison]::OrdinalIgnoreCase)) {
             $found.Add('SHA-256 mismatch against the manifest for ' + $relative)
             continue
         }
-        $reviewedActual = if ($relative -eq 'scripts\Invoke-IsolatedRecovery.ps1') { Get-LfSha256 $full } else { $actual }
+        # Unchanged normalisation: only the wrapper script is compared after CRLF/CR -> LF
+        # (the reviewed value in RecoveryTrust.HashScript is a text hash), the other two files
+        # are compared as raw bytes. A read failure here is still a refusal, not a pass.
+        $reviewedActual = $actual
+        if ($relative -eq 'scripts\Invoke-IsolatedRecovery.ps1') {
+            try { $reviewedActual = Get-LfSha256 $full }
+            catch {
+                $found.Add('cannot read the wrapper text for its reviewed hash: ' + $relative + ': ' + $_.Exception.Message)
+                continue
+            }
+        }
         if (-not $reviewedActual.Equals([string]$ReviewedSha[$relative], [StringComparison]::OrdinalIgnoreCase)) {
             $found.Add('file does not match the reviewed hash: ' + $relative)
         }

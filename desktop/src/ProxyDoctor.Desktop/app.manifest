@@ -8,4 +8,21 @@
       </requestedPrivileges>
     </security>
   </trustInfo>
+  <!--
+    DPI awareness. Without this element the process is only system DPI aware, so a window
+    dragged to a monitor with a different scale factor is bitmap-stretched by Windows and
+    every glyph turns soft. PerMonitorV2 makes Windows send WM_DPICHANGED per monitor and
+    WPF (.NET Core 3.0+) relayouts and re-rasterises text at the new DPI on its own; no code
+    change in App.xaml.cs is needed.
+    "PerMonitorV2, PerMonitor" is the documented fallback list: Windows 10 1703+ takes
+    PerMonitorV2, Windows 8.1 falls back to PerMonitor (v1). dpiAware="true/PM" covers hosts
+    that predate the dpiAwareness key. The requested execution level stays asInvoker: this
+    only changes how pixels are measured, never what the process is allowed to do.
+  -->
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/PM</dpiAware>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2, PerMonitor</dpiAwareness>
+    </windowsSettings>
+  </application>
 </assembly>
