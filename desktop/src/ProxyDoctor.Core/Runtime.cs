@@ -124,8 +124,11 @@ public static class LiveChecks
         var watch = System.Diagnostics.Stopwatch.StartNew();
         try
         {
-            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
-            using var response = await client.GetAsync("https://status.claude.com/api/v2/status.json", cancellationToken);
+            // Shared pool: the status endpoint is probed on the same path as the others,
+            // so a fresh HttpClient per call only re-paid the chain handshake.
+            var transport = ProbeTransport.Shared;
+            transport.RefreshForProxyState();
+            using var response = await transport.Client.GetAsync("https://status.claude.com/api/v2/status.json", cancellationToken);
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
             using var document = JsonDocument.Parse(body);
             var description = document.RootElement.GetProperty("status").GetProperty("description").GetString();

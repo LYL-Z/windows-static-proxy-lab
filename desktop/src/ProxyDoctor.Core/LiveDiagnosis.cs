@@ -249,17 +249,17 @@ public static class HttpsProbe
     public static async Task<IReadOnlyList<ProbeFact>> SampleAsync(CancellationToken cancellationToken)
     {
         string[] targets = ["https://www.baidu.com", "https://github.com"];
-        var results = new List<ProbeFact>();
-        using var client = new HttpClient(new SocketsHttpHandler { UseProxy = true, Proxy = HttpClient.DefaultProxy })
-        {
-            Timeout = TimeSpan.FromSeconds(12)
-        };
+        var results = new List<ProbeFact>(targets.Length);
+        // One shared pool for the process; discard it when the proxy selection changed,
+        // because pooled sockets are bound to the old proxy endpoint.
+        var transport = ProbeTransport.Shared;
+        transport.RefreshForProxyState();
         foreach (var target in targets)
         {
             var watch = Stopwatch.StartNew();
             try
             {
-                using var response = await client.GetAsync(target, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+                using var response = await transport.Client.GetAsync(target, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
                 results.Add(new ProbeFact(target, (int)response.StatusCode, watch.ElapsedMilliseconds, null, "HttpClient 默认代理"));
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)

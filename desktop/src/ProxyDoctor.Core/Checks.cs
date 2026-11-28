@@ -133,11 +133,9 @@ public static class CheckRunner
         var watch = System.Diagnostics.Stopwatch.StartNew();
         try
         {
-            using var client = new HttpClient(new SocketsHttpHandler { UseProxy = true, Proxy = HttpClient.DefaultProxy })
-            {
-                Timeout = TimeSpan.FromSeconds(8)
-            };
-            using var response = await client.GetAsync("https://dns.google/resolve?name=example.com&type=A", cancellationToken);
+            var transport = ProbeTransport.Shared;
+            transport.RefreshForProxyState();
+            using var response = await transport.Client.GetAsync("https://dns.google/resolve?name=example.com&type=A", cancellationToken);
             var evidence = ProtocolEvidence.Doh("HttpClient", "公共 DoH 端点", true,
                 (int)response.StatusCode, false, null, false, watch.ElapsedMilliseconds);
             return new CheckResult("doh", "DoH 端点", "看当前默认代理路径能否到达一个中性 DoH 端点。",
