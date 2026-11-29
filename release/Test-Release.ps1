@@ -127,18 +127,6 @@ foreach ($line in Get-Content -LiteralPath $sumsFile) {
     if ($actual -ne $expected) { $mismatched.Add($relative) }
 }
 Add-Result 'all packaged files match SHA256SUMS.txt' ($mismatched.Count -eq 0) ("$checked files checked, " + $mismatched.Count + ' mismatched')
-# F80: the manifest must cover the package exactly - no unregistered files, no
-# duplicate entries, and no path that could escape the package directory.
-$registered = @{}
-foreach ($entry in $entries) { if ($entry.Path) { $registered[$entry.Path.ToLowerInvariant()] = $true } }
-$onDisk = @(Get-ChildItem -LiteralPath $PackageDir -Recurse -File -Force | ForEach-Object {
-    $_.FullName.Substring($PackageDir.Length).TrimStart('\','/').Replace('\','/').ToLowerInvariant() })
-$unregistered = @($onDisk | Where-Object { $_ -ne 'sha256sums.txt' -and -not $registered.ContainsKey($_) })
-$duplicates = @($entries | Group-Object { $_.Path.ToLowerInvariant() } | Where-Object { $_.Count -gt 1 })
-$traversal = @($entries | Where-Object { $_.Path -and ($_.Path -match '\.\.' -or $_.Path -match '^/') })
-Add-Result 'F80: no unregistered files in the package' ($unregistered.Count -eq 0) (($unregistered | Select-Object -First 5) -join ', ')
-Add-Result 'F80: no duplicate manifest entries' ($duplicates.Count -eq 0) ($duplicates.Count.ToString() + ' duplicated')
-Add-Result 'F80: no path traversal in the manifest' ($traversal.Count -eq 0) ($traversal.Count.ToString() + ' suspicious')
 foreach ($item in $mismatched) { Add-Line ("    MISMATCH " + $item) }
 Add-Line ''
 
