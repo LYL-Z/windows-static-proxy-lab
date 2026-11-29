@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
   Build the CAB portable Windows x64 release package.
@@ -33,12 +33,12 @@
   pwsh -File .\release\Build-Release.ps1
 
 .EXAMPLE
-  pwsh -File .\release\Build-Release.ps1 -Version 1.3.0-preview.1 -SkipBuild
+  pwsh -File .\release\Build-Release.ps1 -Version 1.3.0-preview.2 -SkipBuild
 #>
 [CmdletBinding()]
 param(
     # Release label; also the zip name. Keep the Desktop assembly version in mind.
-    [string] $Version = '1.3.0-preview.1',
+    [string] $Version = '1.3.0-preview.2',
 
     # Staging lives outside the repository on purpose: publish output, the
     # composed package and the zip are never built inside the checkout.
