@@ -191,7 +191,7 @@ foreach ($pair in @(
 Copy-Item -LiteralPath (Join-Path $appTarget 'engine') -Destination $engineTarget -Recurse -Force
 Write-Host 'copy engine (from app\engine) -> engine'
 
-foreach ($tool in @('cab-doctor.ps1', 'diag-contract.ps1')) {
+foreach ($tool in @('cab-doctor.ps1', 'diag-contract.ps1', 'perf-report.ps1', 'path-report.ps1', 'webrtc-probe.ps1', 'stun-egress-probe.py')) {
     Copy-Item -LiteralPath (Join-Path $diagTools $tool) -Destination (Join-Path $packageDir $tool) -Force
     Write-Host "copy $tool -> $tool"
 }
