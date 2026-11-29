@@ -38,7 +38,7 @@
 [CmdletBinding()]
 param(
     # Release label; also the zip name. Keep the Desktop assembly version in mind.
-    [string] $Version = '1.3.0-preview.3',
+    [string] $Version = '1.3.0-preview.5',
 
     # Staging lives outside the repository on purpose: publish output, the
     # composed package and the zip are never built inside the checkout.
@@ -52,6 +52,15 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+# F83 PRE-BUILD GATE: freeze the source commit before anything is built and refuse a
+# dirty tree. This must be defined before BUILD-INFO references it.
+$preBuildSha = ([string](& git -C $repoRoot rev-parse HEAD 2>$null)).Trim()
+if (-not $preBuildSha) { throw 'F83: cannot determine the source commit before building; refusing to start.' }
+$preBuildDirty = @(& git -C $repoRoot status --porcelain 2>$null | Where-Object { $_ })
+if ($preBuildDirty.Count -gt 0 -and -not $AllowDirtySource) {
+    throw ('F83: refusing to build a release from a dirty tree (' + $preBuildDirty.Count + ' file(s), e.g. ' + $preBuildDirty[0] + ').')
+}
+Write-Host ('frozen source  : ' + $preBuildSha + $(if ($preBuildDirty.Count) { '  (DIRTY, allowed)' } else { '  (clean)' }))
 $desktopProject = Join-Path $repoRoot 'desktop\src\ProxyDoctor.Desktop\ProxyDoctor.Desktop.csproj'
 $cliProject = Join-Path $repoRoot 'desktop\src\ProxyDoctor.Cli\ProxyDoctor.Cli.csproj'
 $diagTools = Join-Path $repoRoot 'proxy_v4\tools'
@@ -232,6 +241,26 @@ foreach ($copy in @($appTarget, $cliTarget, $cliFrameworkTarget)) {
 # ---------------------------------------------------------------------------
 # 3. per-file manifest inside the package
 # ---------------------------------------------------------------------------
+# IN-PACKAGE BUILD-INFO: written before the manifest is computed so its own hash is
+# included. It cannot contain the zip hash (a file cannot contain its own artifact hash);
+# the zip hash lives in dist\BUILD-INFO.json next to the artifact.
+$toolchain = [ordered]@{
+    powershell = $PSVersionTable.PSVersion.ToString()
+    dotnet     = ([string](& dotnet --version 2>$null)).Trim()
+    git        = ([string](& git --version 2>$null)).Trim()
+    os         = [System.Environment]::OSVersion.VersionString
+}
+$inInfo = [ordered]@{
+    product   = 'CAB'
+    version   = $Version
+    sourceSha = $preBuildSha
+    sourceDirty = [bool]($preBuildDirty.Count -gt 0)
+    builtAt   = [datetimeoffset]::Now.ToString('o')
+    toolchain = $toolchain
+    scope     = 'This file describes the build inputs. It cannot contain the artifact hash.'
+}
+Set-Content -LiteralPath (Join-Path $packageDir 'BUILD-INFO.json') -Value ($inInfo | ConvertTo-Json -Depth 5) -Encoding UTF8
+Write-Host 'write BUILD-INFO.json (in package)'
 Write-Step 'write package SHA256SUMS.txt (one line per file)'
 $packageHashes = Get-TreeHashLines -Root $packageDir -ExcludeRelative 'SHA256SUMS.txt'
 $manifestPath = Join-Path $packageDir 'SHA256SUMS.txt'

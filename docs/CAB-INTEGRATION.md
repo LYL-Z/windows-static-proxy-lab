@@ -1,6 +1,6 @@
-# CAB 集成候选验收
+﻿# CAB 集成候选验收
 
-候选包含 V6.9 Engine、Windows Proxy Doctor Desktop、CLI 和 MIT 授权的 Skill。普通用户可先用 Skill 说明网络症状。Desktop 提供只读检查和隔离回滚演示，CLI 可输出结构化证据。
+候选包含 V6.9 Engine、CAB Desktop、CLI 和 MIT 授权的 Skill。普通用户可先用 Skill 说明网络症状。Desktop 提供只读检查和隔离回滚演示，CLI 可输出结构化证据。
 
 ## 八项要求
 

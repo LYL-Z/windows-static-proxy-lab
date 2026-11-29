@@ -127,6 +127,24 @@ foreach ($line in Get-Content -LiteralPath $sumsFile) {
     if ($actual -ne $expected) { $mismatched.Add($relative) }
 }
 Add-Result 'all packaged files match SHA256SUMS.txt' ($mismatched.Count -eq 0) ("$checked files checked, " + $mismatched.Count + ' mismatched')
+# F80 INTEGRITY
+$f80Reg = @{}; $f80Dup = 0; $f80Bad = 0
+foreach ($line in Get-Content -LiteralPath $sumsFile) {
+    if ([string]::IsNullOrWhiteSpace($line)) { continue }
+    $parts = $line -split '  ', 2
+    if ($parts.Count -ne 2) { continue }
+    $rel = ($parts[1].Trim() -replace '\\', '/')
+    if ($rel -match '(^|/)\.\.(/|$)' -or $rel -match '^[A-Za-z]:' -or $rel.StartsWith('/')) { $f80Bad++; continue }
+    $key = $rel.ToLowerInvariant()
+    if ($f80Reg.ContainsKey($key)) { $f80Dup++ } else { $f80Reg[$key] = $true }
+}
+$f80Root = [System.IO.Path]::GetFullPath($PackageDir).TrimEnd('\', '/')
+$f80OnDisk = @(Get-ChildItem -LiteralPath $f80Root -Recurse -File -Force | ForEach-Object {
+        $_.FullName.Substring($f80Root.Length).TrimStart('\', '/').Replace('\', '/').ToLowerInvariant() })
+$f80Extra = @($f80OnDisk | Where-Object { $_ -ne 'sha256sums.txt' -and -not $f80Reg.ContainsKey($_) })
+Add-Result 'F80: no unregistered files' ($f80Extra.Count -eq 0) (($f80Extra | Select-Object -First 5) -join ', ')
+Add-Result 'F80: no duplicate manifest entries' ($f80Dup -eq 0) ("$f80Dup duplicate(s)")
+Add-Result 'F80: no escaping or absolute paths' ($f80Bad -eq 0) ("$f80Bad suspicious")
 foreach ($item in $mismatched) { Add-Line ("    MISMATCH " + $item) }
 Add-Line ''
 
@@ -206,7 +224,11 @@ $okEngine = ($engineCheck.ExitCode -eq 0) -and $engineJson -and ($engineJson.ok 
 Add-Result '--engine-check exits 0 with ok=true' ([bool]$okEngine) ("exit=" + $engineCheck.ExitCode)
 
 if ($engineJson) {
-    $rootOk = $engineJson.engineRoot -and $engineJson.engineRoot.StartsWith($PackageDir, [StringComparison]::OrdinalIgnoreCase)
+    # Strict boundary: normalise both paths and append a separator, so a sibling folder
+    # whose name merely shares a prefix (…\pkg vs …\pkg-evil) cannot pass.
+    $bndPkg = [System.IO.Path]::GetFullPath($PackageDir).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
+    $bndRoot = if ($engineJson.engineRoot) { [System.IO.Path]::GetFullPath([string]$engineJson.engineRoot).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar } else { '' }
+    $rootOk = [bool]($bndRoot -and $bndRoot.StartsWith($bndPkg, [StringComparison]::OrdinalIgnoreCase))
     Add-Result 'engineRoot points inside the unpacked folder' ([bool]$rootOk) $engineJson.engineRoot
     Add-Result 'allowRepositorySearch is false' ($engineJson.allowRepositorySearch -eq $false) ("allowRepositorySearch=" + $engineJson.allowRepositorySearch)
     Add-Result 'engine reports 3 manifest-verified files' (@($engineJson.files).Count -eq 3) ("files=" + @($engineJson.files).Count)

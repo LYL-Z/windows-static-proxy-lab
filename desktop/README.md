@@ -1,6 +1,6 @@
-# Windows Proxy Doctor Desktop 1.3
+﻿# CAB Desktop 1.3
 
-中文名：网络代理医生。它以当前用户权限运行。故障分类与已合并的 Windows Proxy Doctor Skill 一致。
+中文名：CAB。它以当前用户权限运行。故障分类与已合并的 CAB Skill 一致。
 
 只读检查不写入系统代理。恢复按钮会先弹出确认框：操作名、目标（例如 `127.0.0.1:7897`）、操作范围、受影响资源、是否写系统代理、回滚方式，点确认才算这次授权；取消后仍可只做只读诊断。确认后它把 `proxy_v4\rollback-v4.ps1` 复制到临时目录，强制 `V4_TEST_MODE=1`，执行后删除临时目录，并比较执行前后的当前用户代理指纹。它不重启 StarSky 或 Clash，也不提供账号安全结论。真实生产写入未实现：Executor 固定 `V4_TEST_MODE` + stub。
 
