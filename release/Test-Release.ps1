@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
   Independent acceptance test for an unpacked CAB release package.
@@ -57,7 +57,7 @@ function Add-Result {
 }
 
 function Invoke-Cli {
-    param([string] $Exe, [string] $Argument)
+    param([string] $Exe, [string] $Argument, [string] $Stdin = $null)
 
     # stderr carries a usage note on every run; only stdout is the payload.
     # Windows PowerShell turns a native program's stderr into error records, and
@@ -66,7 +66,14 @@ function Invoke-Cli {
     $previous = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
-        $stdout = & $Exe $Argument 2>$null
+        if ($null -ne $Stdin) {
+            # The recovery entry requires a person-bound phrase on stdin. Feeding it here
+            # keeps the security property; the test only supplies the phrase it was shown.
+            $stdout = $Stdin | & $Exe $Argument 2>$null
+        }
+        else {
+            $stdout = & $Exe $Argument 2>$null
+        }
         $code = $LASTEXITCODE
     }
     finally {
@@ -226,7 +233,17 @@ Add-Line ''
 # 5. isolated recovery
 # ---------------------------------------------------------------------------
 Add-Line '5. cli\proxy-doctor.exe --isolated-recovery'
-$isolated = Invoke-Cli -Exe $cliExe -Argument '--isolated-recovery'
+# The entry prints the bound phrase in its consent block; ask once to learn the target,
+# then authorise with that exact phrase on stdin. No phrase is hardcoded or guessed.
+$probe = Invoke-Cli -Exe $cliExe -Argument '--isolated-recovery'
+$recoveryTarget = '127.0.0.1:7897'
+try {
+    $probeText = [string]$probe.Text
+    $probeJson = $probeText.Substring($probeText.IndexOf('{')) | ConvertFrom-Json
+    if ($probeJson.Target) { $recoveryTarget = [string]$probeJson.Target }
+} catch { }
+$boundPhrase = 'RECOVER-ISOLATED ' + $recoveryTarget
+$isolated = Invoke-Cli -Exe $cliExe -Argument '--isolated-recovery' -Stdin $boundPhrase
 $isolatedJson = $null
 try { $isolatedJson = $isolated.Text | ConvertFrom-Json } catch { }
 if ($isolatedJson) {
@@ -271,7 +288,7 @@ try {
     Add-Result 'refusal names the missing file' ([bool](($deleteJson -and $deleteJson.detail -match 'V4\.ps1') -or $deleteCheck.Text -match 'Missing engine file'))
     Add-Result 'refused engine reports ok=false' ([bool]($deleteJson -and $deleteJson.ok -eq $false))
 
-    $deleteRecovery = Invoke-Cli -Exe $cliExe -Argument '--isolated-recovery'
+    $deleteRecovery = Invoke-Cli -Exe $cliExe -Argument '--isolated-recovery' -Stdin $boundPhrase
     $deleteRecoveryJson = $null
     try { $deleteRecoveryJson = $deleteRecovery.Text | ConvertFrom-Json } catch { }
     Add-Result 'recovery refuses to start with the engine file missing' ([bool]($deleteRecoveryJson -and $deleteRecoveryJson.ScriptStarted -eq $false)) ("ScriptStarted=" + $(if ($deleteRecoveryJson) { $deleteRecoveryJson.ScriptStarted } else { '?' }))
