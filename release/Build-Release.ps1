@@ -287,3 +287,25 @@ Write-Host ("sha256         : " + (Get-FileHash -LiteralPath $zipPath -Algorithm
     ZipSha256 = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash
     PackageFileCount = $packageHashes.Count
 } | Format-List
+# ---------------------------------------------------------------------------
+# F83: bind the artifact to an exact source commit, version and hash. The record sits
+# next to the zip (it cannot live inside it - a file cannot contain its own hash).
+$sourceSha = ([string](& git -C $repoRoot rev-parse HEAD 2>$null)).Trim()
+if (-not $sourceSha) { throw 'F83: cannot determine the source commit SHA; refusing to ship an unbound package.' }
+$dirty = @(& git -C $repoRoot status --porcelain 2>$null | Where-Object { $_ })
+$artifact = [ordered]@{
+    product       = 'CAB'
+    version       = $Version
+    sourceSha     = $sourceSha
+    sourceDirty   = ($dirty.Count -gt 0)
+    builtAt       = [datetimeoffset]::Now.ToString('o')
+    packageFile   = (Split-Path -Leaf $zipPath)
+    packageSha256 = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash
+    packageBytes  = $zipBytes
+    packageFiles  = $packageHashes.Count
+}
+$infoPath = Join-Path (Split-Path -Parent $zipPath) 'BUILD-INFO.json'
+Set-Content -LiteralPath $infoPath -Value ($artifact | ConvertTo-Json -Depth 4) -Encoding UTF8
+Write-Host ('source sha     : ' + $sourceSha + $(if ($dirty.Count) { '  (working tree DIRTY - ' + $dirty.Count + ' files)' } else { '  (clean)' }))
+Write-Host ('build info     : ' + $infoPath)
+if ($dirty.Count) { Write-Warning 'F83: the working tree is dirty; this artifact does not correspond to a clean commit.' }

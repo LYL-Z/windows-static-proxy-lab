@@ -127,6 +127,18 @@ foreach ($line in Get-Content -LiteralPath $sumsFile) {
     if ($actual -ne $expected) { $mismatched.Add($relative) }
 }
 Add-Result 'all packaged files match SHA256SUMS.txt' ($mismatched.Count -eq 0) ("$checked files checked, " + $mismatched.Count + ' mismatched')
+# F80: the manifest must cover the package exactly - no unregistered files, no
+# duplicate entries, and no path that could escape the package directory.
+$registered = @{}
+foreach ($entry in $entries) { if ($entry.Path) { $registered[$entry.Path.ToLowerInvariant()] = $true } }
+$onDisk = @(Get-ChildItem -LiteralPath $PackageDir -Recurse -File -Force | ForEach-Object {
+    $_.FullName.Substring($PackageDir.Length).TrimStart('\','/').Replace('\','/').ToLowerInvariant() })
+$unregistered = @($onDisk | Where-Object { $_ -ne 'sha256sums.txt' -and -not $registered.ContainsKey($_) })
+$duplicates = @($entries | Group-Object { $_.Path.ToLowerInvariant() } | Where-Object { $_.Count -gt 1 })
+$traversal = @($entries | Where-Object { $_.Path -and ($_.Path -match '\.\.' -or $_.Path -match '^/') })
+Add-Result 'F80: no unregistered files in the package' ($unregistered.Count -eq 0) (($unregistered | Select-Object -First 5) -join ', ')
+Add-Result 'F80: no duplicate manifest entries' ($duplicates.Count -eq 0) ($duplicates.Count.ToString() + ' duplicated')
+Add-Result 'F80: no path traversal in the manifest' ($traversal.Count -eq 0) ($traversal.Count.ToString() + ' suspicious')
 foreach ($item in $mismatched) { Add-Line ("    MISMATCH " + $item) }
 Add-Line ''
 
@@ -236,13 +248,17 @@ Add-Line '5. cli\proxy-doctor.exe --isolated-recovery'
 # The entry prints the bound phrase in its consent block; ask once to learn the target,
 # then authorise with that exact phrase on stdin. No phrase is hardcoded or guessed.
 $probe = Invoke-Cli -Exe $cliExe -Argument '--isolated-recovery'
-$recoveryTarget = '127.0.0.1:7897'
+$recoveryTarget = $null
 try {
     $probeText = [string]$probe.Text
     $probeJson = $probeText.Substring($probeText.IndexOf('{')) | ConvertFrom-Json
     if ($probeJson.Target) { $recoveryTarget = [string]$probeJson.Target }
 } catch { }
-$boundPhrase = 'RECOVER-ISOLATED ' + $recoveryTarget
+if (-not $recoveryTarget) {
+    Add-Result 'F81: the recovery target could be parsed' $false 'the entry reported no Target; refusing to guess one'
+    $recoveryTarget = ''
+}
+$boundPhrase = if ($recoveryTarget) { 'RECOVER-ISOLATED ' + $recoveryTarget } else { '' }
 $isolated = Invoke-Cli -Exe $cliExe -Argument '--isolated-recovery' -Stdin $boundPhrase
 $isolatedJson = $null
 try { $isolatedJson = $isolated.Text | ConvertFrom-Json } catch { }
