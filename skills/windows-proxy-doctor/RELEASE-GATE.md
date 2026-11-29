@@ -1,4 +1,4 @@
-# Windows Proxy Doctor 2.1.0 RC3 发布门槛
+﻿# CAB 2.1.0 RC3 发布门槛
 
 候选可在隔离项目试用。查看 RC2 原始集成、严格恢复契约与 RC3 隔离演练入口的变更记录。当前候选以自身的提交与验收结果为准。 [RC2 PR #2](https://github.com/LYL-Z/windows-static-proxy-lab/pull/2) · [恢复契约 PR #6](https://github.com/LYL-Z/windows-static-proxy-lab/pull/6)
 

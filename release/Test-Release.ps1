@@ -206,7 +206,11 @@ $okEngine = ($engineCheck.ExitCode -eq 0) -and $engineJson -and ($engineJson.ok 
 Add-Result '--engine-check exits 0 with ok=true' ([bool]$okEngine) ("exit=" + $engineCheck.ExitCode)
 
 if ($engineJson) {
-    $rootOk = $engineJson.engineRoot -and $engineJson.engineRoot.StartsWith($PackageDir, [StringComparison]::OrdinalIgnoreCase)
+    # Strict boundary: normalise both paths and append a separator, so a sibling folder
+    # whose name merely shares a prefix (…\pkg vs …\pkg-evil) cannot pass.
+    $bndPkg = [System.IO.Path]::GetFullPath($PackageDir).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
+    $bndRoot = if ($engineJson.engineRoot) { [System.IO.Path]::GetFullPath([string]$engineJson.engineRoot).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar } else { '' }
+    $rootOk = [bool]($bndRoot -and $bndRoot.StartsWith($bndPkg, [StringComparison]::OrdinalIgnoreCase))
     Add-Result 'engineRoot points inside the unpacked folder' ([bool]$rootOk) $engineJson.engineRoot
     Add-Result 'allowRepositorySearch is false' ($engineJson.allowRepositorySearch -eq $false) ("allowRepositorySearch=" + $engineJson.allowRepositorySearch)
     Add-Result 'engine reports 3 manifest-verified files' (@($engineJson.files).Count -eq 3) ("files=" + @($engineJson.files).Count)

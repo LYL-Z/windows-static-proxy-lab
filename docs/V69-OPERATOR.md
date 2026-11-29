@@ -1,4 +1,4 @@
-# Windows Proxy Doctor · 固定出口异常时怎么办
+﻿# CAB · 固定出口异常时怎么办
 
 **给 Agent 的一句话**　“只读检查 Windows 现在选择的代理、首跳、核心监听和显式 HTTPS 出口。告诉我哪些应用路径仍未知。若有未完成修复，先报告它，等我选择。”
 
@@ -13,7 +13,7 @@ powershell.exe -NoProfile -File .\proxy_v4\state-v4.ps1 -ConfigDirectory $config
 
 出现 `PAUSE_APPLICATIONS` 时，先停止依赖固定出口的应用活动，记下时间和原始告警。网页和桌面程序需要分别核对。前台诊断会进行显式 HTTPS 探测，退出诊断后不会代替应用阻断网络。告警不是阻断。
 
-只读分类不修改系统。在候选仓库根目录运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\proxy_v6\tests\repro\V69Lifecycle.ps1`。`USER_OFF` 表示用户关闭了代理，不要把它恢复。`ALIGNED` 只说明监听和系统选择一致，不证明应用已经走通。自然语言“检查我的代理为什么没有正常工作”走 Windows Proxy Doctor 的 Diagnose，再调用 `Get-ProxyDoctorFaultClass`。
+只读分类不修改系统。在候选仓库根目录运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\proxy_v6\tests\repro\V69Lifecycle.ps1`。`USER_OFF` 表示用户关闭了代理，不要把它恢复。`ALIGNED` 只说明监听和系统选择一致，不证明应用已经走通。自然语言“检查我的代理为什么没有正常工作”走 CAB 的 Diagnose，再调用 `Get-ProxyDoctorFaultClass`。
 
 | 观察 | 下一步 |
 |---|---|

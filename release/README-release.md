@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 # CAB · Claude Anti-Ban
 
@@ -76,7 +76,7 @@ cd <解压目录>
 
 把 `skill\windows-proxy-doctor` 整个文件夹复制到 Agent 项目的 `.agents/skills\`（或其他兼容 Agent 目录），确认该目录直接包含 `SKILL.md` 与 `scripts\`，重新加载会话后直接用自然语言说明问题，例如：
 
-> 用 Windows Proxy Doctor 检查我的网络，先只读检查，告诉我故障在哪里以及下一步该怎么做。
+> 用 CAB 检查我的网络，先只读检查，告诉我故障在哪里以及下一步该怎么做。
 
 Skill 会先发现环境、再确认、最后操作；不默认提权，不在对话中索取代理密码或付款资料。
 

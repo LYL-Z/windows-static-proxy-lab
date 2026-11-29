@@ -232,6 +232,26 @@ foreach ($copy in @($appTarget, $cliTarget, $cliFrameworkTarget)) {
 # ---------------------------------------------------------------------------
 # 3. per-file manifest inside the package
 # ---------------------------------------------------------------------------
+# IN-PACKAGE BUILD-INFO: written before the manifest is computed so its own hash is
+# included. It cannot contain the zip hash (a file cannot contain its own artifact hash);
+# the zip hash lives in dist\BUILD-INFO.json next to the artifact.
+$toolchain = [ordered]@{
+    powershell = $PSVersionTable.PSVersion.ToString()
+    dotnet     = ([string](& dotnet --version 2>$null)).Trim()
+    git        = ([string](& git --version 2>$null)).Trim()
+    os         = [System.Environment]::OSVersion.VersionString
+}
+$inInfo = [ordered]@{
+    product   = 'CAB'
+    version   = $Version
+    sourceSha = $preBuildSha
+    sourceDirty = [bool]($preBuildDirty.Count -gt 0)
+    builtAt   = [datetimeoffset]::Now.ToString('o')
+    toolchain = $toolchain
+    scope     = 'This file describes the build inputs. It cannot contain the artifact hash.'
+}
+Set-Content -LiteralPath (Join-Path $packageDir 'BUILD-INFO.json') -Value ($inInfo | ConvertTo-Json -Depth 5) -Encoding UTF8
+Write-Host 'write BUILD-INFO.json (in package)'
 Write-Step 'write package SHA256SUMS.txt (one line per file)'
 $packageHashes = Get-TreeHashLines -Root $packageDir -ExcludeRelative 'SHA256SUMS.txt'
 $manifestPath = Join-Path $packageDir 'SHA256SUMS.txt'

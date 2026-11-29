@@ -1,4 +1,4 @@
----
+﻿---
 name: windows-proxy-doctor
 description: Guide Windows users through proxy software discovery, first-time setup, scoped authorization, connectivity diagnosis, and isolated recovery rehearsal. Use for installation readiness, mismatched proxy settings, competing clients, no traffic, port conflicts, reconnect and routing problems, or a report that the proxy is not working.
 license: MIT
@@ -8,7 +8,7 @@ metadata:
   iteration: "rc3"
 ---
 
-# CAB Skill · Windows Proxy Doctor
+# CAB Skill · CAB
 
 Designed for Windows 10 and 11 with Windows PowerShell 5.1 or a later PowerShell host. A compatible agent can run local PowerShell or guide the user manually.
 

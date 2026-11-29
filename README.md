@@ -1,10 +1,10 @@
-<div align="center">
+﻿<div align="center">
 
 # CAB · Claude Anti-Ban
 
 **Claude 封禁风险研究与账户安全工程**
 
-Windows Static Proxy Lab · Windows Proxy Doctor（网络代理医生）
+Windows Static Proxy Lab · CAB（CAB）
 
 **Agent Skill 优先 · 桌面应用 · 网络诊断 · 隐私检查 · 故障监测与恢复**
 
@@ -33,7 +33,7 @@ Claude 服务故障及账户问题分别以[官方服务状态](https://status.c
 
 统一集成候选的来源、独立复审和生产验收边界见 [CAB 接管记录](HANDOFF.md) 与 [集成验收矩阵](docs/CAB-INTEGRATION.md)。
 
-CAB 以 Windows Proxy Doctor 为工具组件，将历轮网络实验、事务恢复脚本、Agent Skill 与桌面诊断应用组织为同一产品体系。用户可以按需要选择可视化应用、自然语言助手或命令行，而不必手动阅读全部历史测试日志。每项能力分别记录测试方法、实际观测和覆盖范围。
+CAB 以 CAB 为工具组件，将历轮网络实验、事务恢复脚本、Agent Skill 与桌面诊断应用组织为同一产品体系。用户可以按需要选择可视化应用、自然语言助手或命令行，而不必手动阅读全部历史测试日志。每项能力分别记录测试方法、实际观测和覆盖范围。
 
 CAB 由四个组件组成，共享同一套故障分类与证据语义：
 
@@ -54,14 +54,14 @@ CAB 由四个组件组成，共享同一套故障分类与证据语义：
 
 ### 选择适合自己的入口
 
-1. **首选：CAB Agent Skill。** 安装本仓库的 Windows Proxy Doctor Skill，重新加载支持本地工具的 Agent，然后用自然语言说明问题；它可根据环境发现结果逐步引导用户。
+1. **首选：CAB Agent Skill。** 安装本仓库的 CAB Skill，重新加载支持本地工具的 Agent，然后用自然语言说明问题；它可根据环境发现结果逐步引导用户。
 2. **图形界面用户：** 下载[发布包 Preview](#发布包-preview)，完整解压后双击 `app\ProxyDoctor.exe` 做只读检查；不要运行来路不明的 EXE，也不要只解压其中一部分。
 3. **开发者：** 使用 CLI 或测试脚本查看结构化证据。事务脚本涉及系统状态变化时，先审查发布门槛与回滚流程。
 4. **所有用户：** 保留现有正常网络，不需要为诊断功能购买指定代理服务。涉及安装、付款、凭据输入和生产修改时应分别核实、授权。
 
 ### 从一句自然语言开始
 
-> 用 Windows Proxy Doctor 检查我的网络，先只读检查，告诉我故障在哪里和下一步该怎么做。
+> 用 CAB 检查我的网络，先只读检查，告诉我故障在哪里和下一步该怎么做。
 
 ```mermaid
 flowchart LR
@@ -146,7 +146,7 @@ pwsh -File .\release\Test-Release.ps1 -PackageDir D:\cab-release-test\cab-1.3.0-
 
 ## 桌面应用
 
-**CAB Desktop（Windows Proxy Doctor Desktop 1.0）— 开发候选。** 基于 C#、.NET 8、WPF 与 CommunityToolkit.Mvvm。默认以普通用户身份运行。
+**CAB Desktop（CAB Desktop 1.0）— 开发候选。** 基于 C#、.NET 8、WPF 与 CommunityToolkit.Mvvm。默认以普通用户身份运行。
 
 [![Desktop 1.0 实机截图（开发候选）](desktop/overview.png)](desktop/overview.png)
 
@@ -191,7 +191,7 @@ dotnet publish .\src\ProxyDoctor.Desktop\ProxyDoctor.Desktop.csproj -c Release -
 
 ## Agent Skill
 
-**CAB Skill（Windows Proxy Doctor 2.0.0 RC2）是作者最推荐的使用入口。** 已合入主支作为候选源码。支持 Windows 10/11、Windows PowerShell 5.1 与兼容的后续 PowerShell 主机。实际执行能力取决于 Agent 是否拥有本地 Windows shell 与对应权限。
+**CAB Skill（CAB 2.0.0 RC2）是作者最推荐的使用入口。** 已合入主支作为候选源码。支持 Windows 10/11、Windows PowerShell 5.1 与兼容的后续 PowerShell 主机。实际执行能力取决于 Agent 是否拥有本地 Windows shell 与对应权限。
 
 ### 安装
 
@@ -202,7 +202,7 @@ dotnet publish .\src\ProxyDoctor.Desktop\ProxyDoctor.Desktop.csproj -c Release -
 
 | 使用场景 | 示例指令 |
 | --- | --- |
-| 首次使用 | 用 Windows Proxy Doctor 检查我的网络 |
+| 首次使用 | 用 CAB 检查我的网络 |
 | 新手准备 | 帮我准备代理设置，我还没有相关软件 |
 | 无网络流量 | 检查我的代理为什么没有正常工作 |
 | 客户端重连 | StarSky 已经重新开启，但 Clash 没有流量 |
