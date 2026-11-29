@@ -12,3 +12,4 @@ ConsoleHost_history*
 # Release binaries are built outside the checkout and never committed:
 # dist\SHA256SUMS.txt is tracked as the manifest, the ~99 MB zip is not.
 dist/*.zip
+dist/
