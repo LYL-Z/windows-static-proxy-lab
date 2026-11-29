@@ -127,6 +127,24 @@ foreach ($line in Get-Content -LiteralPath $sumsFile) {
     if ($actual -ne $expected) { $mismatched.Add($relative) }
 }
 Add-Result 'all packaged files match SHA256SUMS.txt' ($mismatched.Count -eq 0) ("$checked files checked, " + $mismatched.Count + ' mismatched')
+# F80 INTEGRITY
+$f80Reg = @{}; $f80Dup = 0; $f80Bad = 0
+foreach ($line in Get-Content -LiteralPath $sumsFile) {
+    if ([string]::IsNullOrWhiteSpace($line)) { continue }
+    $parts = $line -split '  ', 2
+    if ($parts.Count -ne 2) { continue }
+    $rel = ($parts[1].Trim() -replace '\\', '/')
+    if ($rel -match '(^|/)\.\.(/|$)' -or $rel -match '^[A-Za-z]:' -or $rel.StartsWith('/')) { $f80Bad++; continue }
+    $key = $rel.ToLowerInvariant()
+    if ($f80Reg.ContainsKey($key)) { $f80Dup++ } else { $f80Reg[$key] = $true }
+}
+$f80Root = [System.IO.Path]::GetFullPath($PackageDir).TrimEnd('\', '/')
+$f80OnDisk = @(Get-ChildItem -LiteralPath $f80Root -Recurse -File -Force | ForEach-Object {
+        $_.FullName.Substring($f80Root.Length).TrimStart('\', '/').Replace('\', '/').ToLowerInvariant() })
+$f80Extra = @($f80OnDisk | Where-Object { $_ -ne 'sha256sums.txt' -and -not $f80Reg.ContainsKey($_) })
+Add-Result 'F80: no unregistered files' ($f80Extra.Count -eq 0) (($f80Extra | Select-Object -First 5) -join ', ')
+Add-Result 'F80: no duplicate manifest entries' ($f80Dup -eq 0) ("$f80Dup duplicate(s)")
+Add-Result 'F80: no escaping or absolute paths' ($f80Bad -eq 0) ("$f80Bad suspicious")
 foreach ($item in $mismatched) { Add-Line ("    MISMATCH " + $item) }
 Add-Line ''
 

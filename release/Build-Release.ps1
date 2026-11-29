@@ -38,7 +38,7 @@
 [CmdletBinding()]
 param(
     # Release label; also the zip name. Keep the Desktop assembly version in mind.
-    [string] $Version = '1.3.0-preview.3',
+    [string] $Version = '1.3.0-preview.5',
 
     # Staging lives outside the repository on purpose: publish output, the
     # composed package and the zip are never built inside the checkout.
