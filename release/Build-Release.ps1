@@ -33,12 +33,12 @@
   pwsh -File .\release\Build-Release.ps1
 
 .EXAMPLE
-  pwsh -File .\release\Build-Release.ps1 -Version 1.3.0-preview.3 -SkipBuild
+  pwsh -File .\release\Build-Release.ps1 -Version 1.3.0-preview.4 -SkipBuild
 #>
 [CmdletBinding()]
 param(
     # Release label; also the zip name. Keep the Desktop assembly version in mind.
-    [string] $Version = '1.3.0-preview.3',
+    [string] $Version = '1.3.0-preview.4',
 
     # Staging lives outside the repository on purpose: publish output, the
     # composed package and the zip are never built inside the checkout.
@@ -52,6 +52,16 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+# F83 PRE-BUILD GATE: freeze the source commit before anything is built, and refuse a
+# dirty tree unless -AllowDirtySource is explicitly passed. Recording the SHA only at the
+# end (the previous behaviour) could not prevent shipping unversioned changes.
+$preBuildSha = ([string](& git -C $repoRoot rev-parse HEAD 2>$null)).Trim()
+if (-not $preBuildSha) { throw 'F83: cannot determine the source commit before building; refusing to start.' }
+$preBuildDirty = @(& git -C $repoRoot status --porcelain 2>$null | Where-Object { $_ -and $_ -notmatch '^\?\? dist/' })
+if ($preBuildDirty.Count -gt 0 -and -not $AllowDirtySource) {
+    throw ('F83: refusing to build a release from a dirty tree (' + $preBuildDirty.Count + ' file(s), e.g. ' + $preBuildDirty[0] + ').')
+}
+Write-Host ('frozen source  : ' + $preBuildSha + $(if ($preBuildDirty.Count) { '  (DIRTY, allowed explicitly)' } else { '  (clean)' }))
 $desktopProject = Join-Path $repoRoot 'desktop\src\ProxyDoctor.Desktop\ProxyDoctor.Desktop.csproj'
 $cliProject = Join-Path $repoRoot 'desktop\src\ProxyDoctor.Cli\ProxyDoctor.Cli.csproj'
 $diagTools = Join-Path $repoRoot 'proxy_v4\tools'
