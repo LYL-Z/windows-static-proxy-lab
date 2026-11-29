@@ -121,21 +121,31 @@ public static class LiveChecks
 
     public static async Task<ProbeFact> ClaudeStatusAsync(CancellationToken cancellationToken)
     {
-        var watch = System.Diagnostics.Stopwatch.StartNew();
+        const string target = "https://status.claude.com/api/v2/status.json";
+        ProbeTransport.Shared.RefreshForProxyState();
+        // ResponseContentRead: the body is small and reading it under the deadline keeps
+        // the body read inside the same 8 s bound the old HttpClient.Timeout gave it.
+        var result = await ProbeScheduler.Shared.RunAsync(
+            new ProbeRequest(target, HttpsProbe.Via, ProbeDeadlines.Default.Status,
+                HttpCompletionOption.ResponseContentRead,
+                message => message.Content.ReadAsStringAsync()),
+            cancellationToken);
+        var fact = result.ToProbeFact("官方状态接口，不是账户资格");
+        if (!result.Received) return fact;
+        if (result.BodyErrorType is not null)
+            return fact with { Error = result.BodyErrorType, ErrorKind = ProbeErrorKind.RemoteAnomaly.ToString() };
         try
         {
-            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
-            using var response = await client.GetAsync("https://status.claude.com/api/v2/status.json", cancellationToken);
-            var body = await response.Content.ReadAsStringAsync(cancellationToken);
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonDocument.Parse(result.Body ?? "");
             var description = document.RootElement.GetProperty("status").GetProperty("description").GetString();
-            return new ProbeFact("https://status.claude.com/api/v2/status.json", (int)response.StatusCode,
-                watch.ElapsedMilliseconds, description, "官方状态接口，不是账户资格");
+            // Existing semantics: for this endpoint the description travels in Error.
+            return fact with { Error = description };
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException)
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or ArgumentNullException)
         {
-            return new ProbeFact("https://status.claude.com/api/v2/status.json", null, watch.ElapsedMilliseconds,
-                ex.GetType().Name, "官方状态接口，不是账户资格");
+            // A response arrived but the payload did not say what this endpoint documents:
+            // a remote anomaly, not a transport failure.
+            return fact with { Error = ex.GetType().Name, ErrorKind = ProbeErrorKind.RemoteAnomaly.ToString() };
         }
     }
 

@@ -1,0 +1,115 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    Colour tokens - DARK theme.
+
+    GENERATED FILE. Same keys and same CLR types as Themes/Tokens.Light.xaml; the sRGB values are
+    the dark rungs of the one OKLCH table in Themes/Palette.cs. Only lightness changes between the
+    two themes: neutrals and text stay at h62, brand stays warm (h45 here, h42 in light, two
+    degrees apart - not the old 165-degree flip to a cyan #4CC2FF).
+
+    Emissive elements (the instrument's rim and aperture) are drawn one rung brighter on this
+    ground, because a light source gets brighter at night - see Tokens.Emissive.
+  -->
+
+  <!-- ===== Raw colour values ===== -->
+  <Color x:Key="Color.Surface">#FF14100C</Color>
+  <Color x:Key="Color.SurfaceRaised">#FF1F1A15</Color>
+  <Color x:Key="Color.SurfaceSunken">#FF0C0806</Color>
+  <Color x:Key="Color.SurfaceHover">#FF2A231E</Color>
+  <Color x:Key="Color.Border">#FF352F2A</Color>
+  <Color x:Key="Color.BorderStrong">#FF4C453F</Color>
+  <Color x:Key="Color.TextPrimary">#FFF4F0ED</Color>
+  <Color x:Key="Color.TextSecondary">#FFBCB5B0</Color>
+  <Color x:Key="Color.TextTertiary">#FF8D8680</Color>
+  <Color x:Key="Color.Brand">#FFD58966</Color>
+  <Color x:Key="Color.BrandHover">#FFE79D7B</Color>
+  <Color x:Key="Color.BrandPressed">#FFBF7858</Color>
+  <Color x:Key="Color.OnBrand">#FF1B110C</Color>
+  <Color x:Key="Color.BrandSoft">#FF312018</Color>
+  <Color x:Key="Color.Success">#FF82C298</Color>
+  <Color x:Key="Color.SuccessSoft">#FF1B281F</Color>
+  <Color x:Key="Color.Warning">#FFF5B977</Color>
+  <Color x:Key="Color.WarningSoft">#FF302316</Color>
+  <Color x:Key="Color.Danger">#FFE1897F</Color>
+  <Color x:Key="Color.DangerSoft">#FF331F1C</Color>
+  <Color x:Key="Color.Info">#FF84AFDC</Color>
+  <Color x:Key="Color.InfoSoft">#FF1C252E</Color>
+  <Color x:Key="Color.Unknown">#FF938A84</Color>
+  <Color x:Key="Color.UnknownSoft">#FF241F1A</Color>
+  <Color x:Key="Color.Unsupported">#FFB0A3CC</Color>
+  <Color x:Key="Color.UnsupportedSoft">#FF26222D</Color>
+  <Color x:Key="Color.Skipped">#FF928B85</Color>
+  <Color x:Key="Color.SkippedSoft">#FF231E1A</Color>
+  <Color x:Key="Color.Neutral">#FF625C58</Color>
+  <Color x:Key="Color.ScrollThumb">#FF433C36</Color>
+  <Color x:Key="Color.ScrollThumbHover">#FF5F564F</Color>
+  <Color x:Key="Color.Shadow">#FF000000</Color>
+  <Color x:Key="Color.FocusRing">#99D58966</Color>
+
+  <!-- ===== Surfaces ===== -->
+  <SolidColorBrush x:Key="Surface" Color="{StaticResource Color.Surface}" />
+  <SolidColorBrush x:Key="SurfaceRaised" Color="{StaticResource Color.SurfaceRaised}" />
+  <SolidColorBrush x:Key="SurfaceSunken" Color="{StaticResource Color.SurfaceSunken}" />
+  <SolidColorBrush x:Key="SurfaceHover" Color="{StaticResource Color.SurfaceHover}" />
+
+  <!-- ===== Lines ===== -->
+  <SolidColorBrush x:Key="Border" Color="{StaticResource Color.Border}" />
+  <SolidColorBrush x:Key="BorderStrong" Color="{StaticResource Color.BorderStrong}" />
+
+  <!-- ===== Text ===== -->
+  <SolidColorBrush x:Key="TextPrimary" Color="{StaticResource Color.TextPrimary}" />
+  <SolidColorBrush x:Key="TextSecondary" Color="{StaticResource Color.TextSecondary}" />
+  <SolidColorBrush x:Key="TextTertiary" Color="{StaticResource Color.TextTertiary}" />
+
+  <!-- ===== Brand ===== -->
+  <SolidColorBrush x:Key="Brand" Color="{StaticResource Color.Brand}" />
+  <SolidColorBrush x:Key="BrandHover" Color="{StaticResource Color.BrandHover}" />
+  <SolidColorBrush x:Key="BrandPressed" Color="{StaticResource Color.BrandPressed}" />
+  <SolidColorBrush x:Key="OnBrand" Color="{StaticResource Color.OnBrand}" />
+  <SolidColorBrush x:Key="BrandSoft" Color="{StaticResource Color.BrandSoft}" />
+  <SolidColorBrush x:Key="FocusRing" Color="{StaticResource Color.FocusRing}" />
+
+  <!-- ===== Semantic colours (separate from brand) ===== -->
+  <SolidColorBrush x:Key="Success" Color="{StaticResource Color.Success}" />
+  <SolidColorBrush x:Key="SuccessSoft" Color="{StaticResource Color.SuccessSoft}" />
+  <SolidColorBrush x:Key="Warning" Color="{StaticResource Color.Warning}" />
+  <SolidColorBrush x:Key="WarningSoft" Color="{StaticResource Color.WarningSoft}" />
+  <SolidColorBrush x:Key="Danger" Color="{StaticResource Color.Danger}" />
+  <SolidColorBrush x:Key="DangerSoft" Color="{StaticResource Color.DangerSoft}" />
+  <SolidColorBrush x:Key="Info" Color="{StaticResource Color.Info}" />
+  <SolidColorBrush x:Key="InfoSoft" Color="{StaticResource Color.InfoSoft}" />
+  <SolidColorBrush x:Key="Unknown" Color="{StaticResource Color.Unknown}" />
+  <SolidColorBrush x:Key="UnknownSoft" Color="{StaticResource Color.UnknownSoft}" />
+  <SolidColorBrush x:Key="Unsupported" Color="{StaticResource Color.Unsupported}" />
+  <SolidColorBrush x:Key="UnsupportedSoft" Color="{StaticResource Color.UnsupportedSoft}" />
+  <SolidColorBrush x:Key="Skipped" Color="{StaticResource Color.Skipped}" />
+  <SolidColorBrush x:Key="SkippedSoft" Color="{StaticResource Color.SkippedSoft}" />
+  <SolidColorBrush x:Key="Neutral" Color="{StaticResource Color.Neutral}" />
+
+  <!-- ===== Scrollbars ===== -->
+  <SolidColorBrush x:Key="ScrollThumb" Color="{StaticResource Color.ScrollThumb}" />
+  <SolidColorBrush x:Key="ScrollThumbHover" Color="{StaticResource Color.ScrollThumbHover}" />
+
+  <!-- ===== Elevation: exactly two levels; deeper here because a light shadow is invisible ===== -->
+  <DropShadowEffect x:Key="Shadow.Low" x:Shared="False"
+                    Color="{StaticResource Color.Shadow}" BlurRadius="12" ShadowDepth="1" Direction="270" Opacity="0.34" />
+  <DropShadowEffect x:Key="Shadow.Popup" x:Shared="False"
+                    Color="{StaticResource Color.Shadow}" BlurRadius="30" ShadowDepth="6" Direction="270" Opacity="0.46" />
+
+  <!-- ===== Compatibility aliases =====
+       See Tokens.Light.xaml. RecoveryConsentWindow.xaml still uses App.*; the aliases keep it on
+       this same warm palette in both themes. Do not use App.* in new code. -->
+  <SolidColorBrush x:Key="App.Background" Color="{StaticResource Color.Surface}" />
+  <SolidColorBrush x:Key="App.Sidebar" Color="{StaticResource Color.SurfaceSunken}" />
+  <SolidColorBrush x:Key="App.Card" Color="{StaticResource Color.SurfaceRaised}" />
+  <SolidColorBrush x:Key="App.Ink" Color="{StaticResource Color.TextPrimary}" />
+  <SolidColorBrush x:Key="App.Muted" Color="{StaticResource Color.TextSecondary}" />
+  <SolidColorBrush x:Key="App.Line" Color="{StaticResource Color.Border}" />
+  <SolidColorBrush x:Key="App.Accent" Color="{StaticResource Color.Brand}" />
+  <SolidColorBrush x:Key="App.OnAccent" Color="{StaticResource Color.OnBrand}" />
+  <SolidColorBrush x:Key="App.AccentSoft" Color="{StaticResource Color.BrandSoft}" />
+  <SolidColorBrush x:Key="App.Ok" Color="{StaticResource Color.Success}" />
+  <SolidColorBrush x:Key="App.Warn" Color="{StaticResource Color.Warning}" />
+  <SolidColorBrush x:Key="App.Bad" Color="{StaticResource Color.Danger}" />
+</ResourceDictionary>

@@ -5,20 +5,13 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
+        <!--
+          One theme bundle = primitives + colour tokens + control layer. MainWindow.ApplyTheme
+          replaces this single entry with Themes/Dark.xaml; the implicit styles live in
+          Themes/Controls.xaml so they are restored by the same swap.
+        -->
         <ResourceDictionary Source="Themes/Light.xaml" />
       </ResourceDictionary.MergedDictionaries>
-      <Style TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Segoe UI" />
-        <Setter Property="Foreground" Value="{DynamicResource App.Ink}" />
-      </Style>
-      <Style TargetType="Button">
-        <Setter Property="FontFamily" Value="Segoe UI" />
-        <Setter Property="Padding" Value="14,8" />
-        <Setter Property="Background" Value="{DynamicResource App.Accent}" />
-        <Setter Property="Foreground" Value="White" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Cursor" Value="Hand" />
-      </Style>
     </ResourceDictionary>
   </Application.Resources>
 </Application>

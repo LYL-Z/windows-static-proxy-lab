@@ -57,7 +57,17 @@ public sealed record MonitorSampleResult(
     MonitorTransition Transition,
     int ConsecutiveFailures,
     int Flaps,
-    TimeSpan Latency);
+    TimeSpan Latency)
+{
+    /// <summary>Failures counted in the current alert window, including the ones no notification was sent for.</summary>
+    public int FailuresInAlertWindow { get; init; }
+
+    /// <summary>Failures inside the current alert window that did not produce a notification.</summary>
+    public int Suppressed { get; init; }
+
+    /// <summary>Why the aggregator did or did not notify.  Not user-facing text; for events and diagnostics.</summary>
+    public string? AlertReason { get; init; }
+}
 
 public sealed record MonitorSnapshot(
     MonitorRunState RunState,
@@ -115,6 +125,7 @@ public sealed class MonitorEngine
     private readonly Dictionary<string, Slot> _slots = new(StringComparer.Ordinal);
     private readonly List<string> _order = [];
     private readonly Queue<MonitorEvent> _events = new();
+    private readonly MonitorAlertAggregator _alerts = new();
     private MonitorRunState _runState = MonitorRunState.Stopped;
     private long _sequence;
 
@@ -181,7 +192,11 @@ public sealed class MonitorEngine
             var wasFailing = slot.Streak.Last is not null;
             var observed = slot.Streak.Observe(sample.Failure);
             var transition = Map(observed, wasFailing, sample.Failure);
-            var notify = transition is MonitorTransition.NewFailure or MonitorTransition.Recovered;
+            // A transition is not a notification.  The aggregator decides whether this one is
+            // worth a tray alert: the first failure in a window notifies, the rest are counted
+            // and suppressed, recovery notifies once.  A burst therefore cannot alert-storm.
+            var alert = _alerts.Observe(slot.Definition.Id, transition, sample.Failure, sampledAt);
+            var notify = alert.Notify && transition is MonitorTransition.NewFailure or MonitorTransition.Recovered;
             slot.Sample = new ChannelSample(
                 slot.Definition.Id,
                 slot.Definition.Name,
@@ -194,7 +209,12 @@ public sealed class MonitorEngine
             // Caller measured this. The engine does not time a poll and does not contact upstream.
             slot.Latency = sample.Latency;
             Append(sampledAt, EventSample, slot.Definition.Id, transition + " " + (sample.Failure ?? sample.Evidence));
-            return new MonitorSampleResult(true, notify, transition, slot.Streak.Consecutive, slot.Streak.Flaps, sample.Latency);
+            return new MonitorSampleResult(true, notify, transition, slot.Streak.Consecutive, slot.Streak.Flaps, sample.Latency)
+            {
+                FailuresInAlertWindow = alert.FailuresInWindow,
+                Suppressed = alert.Suppressed,
+                AlertReason = alert.Reason
+            };
         }
     }
 

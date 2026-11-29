@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Forms;
 
 namespace ProxyDoctor.Desktop;
@@ -9,6 +9,12 @@ public partial class App : System.Windows.Application
 
     public static string? CapturePath { get; private set; }
     public static string? Section { get; private set; }
+
+    /// <summary>
+    /// F72: <c>--recover</c> no longer authorizes anything by itself. It opens the same
+    /// consent dialog the recovery button uses; the run starts only after the person
+    /// clicks confirm, and a cancel leaves read-only diagnosis available.
+    /// </summary>
     public static bool Recover { get; private set; }
 
     private void OnStartup(object sender, StartupEventArgs e)
@@ -22,13 +28,13 @@ public partial class App : System.Windows.Application
         var window = new MainWindow();
         MainWindow = window;
         if (window.DataContext is ShellViewModel shell)
-            shell.AlertRequested += message => _tray?.ShowBalloonTip(4000, "网络代理医生", message, ToolTipIcon.Warning);
+            shell.AlertRequested += message => _tray?.ShowBalloonTip(4000, "CAB", message, ToolTipIcon.Warning);
         window.Show();
         _tray = new NotifyIcon
         {
             Icon = System.Drawing.SystemIcons.Shield,
             Visible = true,
-            Text = "网络代理医生"
+            Text = "CAB"
         };
         var menu = new ContextMenuStrip();
         menu.Items.Add("打开", null, (_, _) => ShowMain());

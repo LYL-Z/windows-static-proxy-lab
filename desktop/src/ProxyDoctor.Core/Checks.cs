@@ -89,9 +89,16 @@ public static class CheckRunner
         var any = probes.Any(item => item.StatusCode is not null);
         var all = probes.Count > 0 && probes.All(item => item.StatusCode is >= 200 and <= 399);
         var state = all ? EvidenceState.Verified : any ? EvidenceState.Partial : EvidenceState.Unknown;
+        // Report the exchange time of the evidence, not the time it was read: a cached fact
+        // keeps its own SampledAt, so a reused sample cannot look like a new one here.
+        var sampledAt = probes
+            .Where(item => item.SampledAt is not null)
+            .Select(item => item.SampledAt!.Value)
+            .DefaultIfEmpty(at)
+            .Min();
         return new CheckResult("https", "HTTPS", "分别记录每个目标。一个站点的响应不能代表其他站点或所有应用。",
             "HttpClient 默认代理，只读响应头。90 秒周期采样看不到更短的中断。", state,
-            detail + "。这只说明这次默认代理路径，不是整机保护。", at, false);
+            detail + "。这只说明这次默认代理路径，不是整机保护。", sampledAt, false);
     }
 
     private static async Task<CheckResult> Claude(DateTimeOffset at, CancellationToken cancellationToken)
@@ -130,29 +137,26 @@ public static class CheckRunner
 
     private static async Task<CheckResult> Doh(DateTimeOffset at, CancellationToken cancellationToken)
     {
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        try
-        {
-            using var client = new HttpClient(new SocketsHttpHandler { UseProxy = true, Proxy = HttpClient.DefaultProxy })
-            {
-                Timeout = TimeSpan.FromSeconds(8)
-            };
-            using var response = await client.GetAsync("https://dns.google/resolve?name=example.com&type=A", cancellationToken);
-            var evidence = ProtocolEvidence.Doh("HttpClient", "公共 DoH 端点", true,
-                (int)response.StatusCode, false, null, false, watch.ElapsedMilliseconds);
-            return new CheckResult("doh", "DoH 端点", "看当前默认代理路径能否到达一个中性 DoH 端点。",
-                "GET https://dns.google/resolve?name=example.com&type=A。不是浏览器 DoH 开关，也不是泄漏已修复。",
-                response.IsSuccessStatusCode && evidence.Result == ProtocolClass.PathUnknown ? EvidenceState.Partial : EvidenceState.Unknown,
-                at.ToString("HH:mm:ss") + " HTTP " + (int)response.StatusCode + "，" + watch.ElapsedMilliseconds + " ms。解析路径未知。",
-                at, false);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        ProbeTransport.Shared.RefreshForProxyState();
+        var result = await ProbeScheduler.Shared.RunAsync(
+            new ProbeRequest("https://dns.google/resolve?name=example.com&type=A", HttpsProbe.Via,
+                ProbeDeadlines.Default.Doh, HttpCompletionOption.ResponseContentRead),
+            cancellationToken);
+        if (!result.Received)
         {
             return new CheckResult("doh", "DoH 端点", "看当前默认代理路径能否到达一个中性 DoH 端点。",
                 "GET https://dns.google/resolve?name=example.com&type=A。", EvidenceState.Unknown,
-                at.ToString("HH:mm:ss") + " " + ex.GetType().Name + "，" + watch.ElapsedMilliseconds + " ms。",
+                at.ToString("HH:mm:ss") + " " + result.Failure + "，" + result.ElapsedMs + " ms。",
                 at, false);
         }
+
+        var evidence = ProtocolEvidence.Doh("HttpClient", "公共 DoH 端点", true,
+            result.StatusCode, false, null, false, result.ElapsedMs);
+        return new CheckResult("doh", "DoH 端点", "看当前默认代理路径能否到达一个中性 DoH 端点。",
+            "GET https://dns.google/resolve?name=example.com&type=A。不是浏览器 DoH 开关，也不是泄漏已修复。",
+            result.StatusCode is >= 200 and < 300 && evidence.Result == ProtocolClass.PathUnknown ? EvidenceState.Partial : EvidenceState.Unknown,
+            at.ToString("HH:mm:ss") + " HTTP " + result.StatusCode + "，" + result.ElapsedMs + " ms。解析路径未知。",
+            at, false);
     }
 
     private static CheckResult FromCapability(string id, string name, string purpose, CapabilityFact fact, DateTimeOffset at) =>
