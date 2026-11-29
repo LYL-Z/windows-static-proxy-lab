@@ -52,6 +52,15 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+# F83 PRE-BUILD GATE: freeze the source commit before anything is built and refuse a
+# dirty tree. This must be defined before BUILD-INFO references it.
+$preBuildSha = ([string](& git -C $repoRoot rev-parse HEAD 2>$null)).Trim()
+if (-not $preBuildSha) { throw 'F83: cannot determine the source commit before building; refusing to start.' }
+$preBuildDirty = @(& git -C $repoRoot status --porcelain 2>$null | Where-Object { $_ })
+if ($preBuildDirty.Count -gt 0 -and -not $AllowDirtySource) {
+    throw ('F83: refusing to build a release from a dirty tree (' + $preBuildDirty.Count + ' file(s), e.g. ' + $preBuildDirty[0] + ').')
+}
+Write-Host ('frozen source  : ' + $preBuildSha + $(if ($preBuildDirty.Count) { '  (DIRTY, allowed)' } else { '  (clean)' }))
 $desktopProject = Join-Path $repoRoot 'desktop\src\ProxyDoctor.Desktop\ProxyDoctor.Desktop.csproj'
 $cliProject = Join-Path $repoRoot 'desktop\src\ProxyDoctor.Cli\ProxyDoctor.Cli.csproj'
 $diagTools = Join-Path $repoRoot 'proxy_v4\tools'
