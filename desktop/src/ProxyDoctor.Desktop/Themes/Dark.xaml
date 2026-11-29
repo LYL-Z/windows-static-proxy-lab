@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    Dark theme bundle. Same keys and same CLR types as Themes/Light.xaml, only the colour values
+    change; the brand hue stays terracotta. Replacing the merged dictionary is the only step a
+    theme switch performs, so every DynamicResource re-resolves in every open window.
+  -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Primitives.xaml" />
+    <ResourceDictionary Source="Tokens.Dark.xaml" />
+    <ResourceDictionary Source="Controls.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

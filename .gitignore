@@ -1,7 +1,15 @@
 backup/
+**/backup/
 config/settings.json
+**/config/settings.json
 config/.lock
+**/config/.lock
 *.bak
 *.log
 ConsoleHost_history*
 .DS_Store
+
+# Release binaries are built outside the checkout and never committed:
+# dist\SHA256SUMS.txt is tracked as the manifest, the ~99 MB zip is not.
+dist/*.zip
+dist/

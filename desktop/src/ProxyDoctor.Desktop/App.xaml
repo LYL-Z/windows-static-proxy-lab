@@ -1,0 +1,17 @@
+<Application x:Class="ProxyDoctor.Desktop.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Startup="OnStartup">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!--
+          One theme bundle = primitives + colour tokens + control layer. MainWindow.ApplyTheme
+          replaces this single entry with Themes/Dark.xaml; the implicit styles live in
+          Themes/Controls.xaml so they are restored by the same swap.
+        -->
+        <ResourceDictionary Source="Themes/Light.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

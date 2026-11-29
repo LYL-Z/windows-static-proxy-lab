@@ -1,0 +1,1988 @@
+﻿{
+    "observedAt":  "2026-11-28T06:22:06.0806651-08:00",
+    "finishedAt":  "2026-11-28T06:29:31.6390080-08:00",
+    "tool":  "perf-report.ps1",
+    "readOnly":  true,
+    "contract":  {
+                     "name":  "cab-diag-contract",
+                     "version":  2,
+                     "transportKinds":  [
+                                            "OK",
+                                            "DNS_FAIL",
+                                            "CONNECT_REFUSED",
+                                            "TIMEOUT",
+                                            "TLS_FAIL",
+                                            "EMPTY_REPLY",
+                                            "RECV_FAIL",
+                                            "CERT_FAIL",
+                                            "OTHER"
+                                        ],
+                     "states":  [
+                                    "MEASURED",
+                                    "SKIPPED_NO_CONSENT",
+                                    "NOT_APPLICABLE"
+                                ],
+                     "exitCodes":  {
+                                       "allPass":  0,
+                                       "partial":  2,
+                                       "unusable":  3
+                                   },
+                     "fields":  [
+                                    "target",
+                                    "via",
+                                    "proxy",
+                                    "transport",
+                                    "httpStatus",
+                                    "ok",
+                                    "state",
+                                    "rc",
+                                    "metrics",
+                                    "err",
+                                    "body"
+                                ],
+                     "bodyCapture":  "opt-in via Invoke-DiagProbe -CaptureBody; .body is $null unless requested (v2)"
+                 },
+    "targets":  [
+                    {
+                        "label":  "cloudflare-trace",
+                        "class":  "FOREIGN",
+                        "url":  "https://www.cloudflare.com/cdn-cgi/trace"
+                    },
+                    {
+                        "label":  "ipify",
+                        "class":  "FOREIGN",
+                        "url":  "https://api.ipify.org"
+                    },
+                    {
+                        "label":  "baidu",
+                        "class":  "DOMESTIC",
+                        "url":  "https://www.baidu.com"
+                    },
+                    {
+                        "label":  "ipinfo-ip",
+                        "class":  "EGRESS-ECHO",
+                        "url":  "https://ipinfo.io/ip"
+                    },
+                    {
+                        "label":  "github",
+                        "class":  "FOREIGN-HEAVY",
+                        "url":  "https://github.com"
+                    }
+                ],
+    "pathsPlanned":  [
+                         "DIRECT",
+                         "7897",
+                         "11119"
+                     ],
+    "expectedEgress":  "72.245.197.103",
+    "systemProxyNote":  "curl ignores the Windows system proxy; only rows with via=PROXY went through an explicit -x hop. A browser follows the system proxy, so 7897 is the browser path.",
+    "env":  {
+                "capturedAt":  "2026-11-28T06:29:25.6241710-08:00",
+                "host":  "老黄之友",
+                "systemProxy":  {
+                                    "enabled":  true,
+                                    "serverMasked":  "http://127.0.0.1:7897",
+                                    "autoConfig":  "",
+                                    "note":  "curl does not read this value; a browser does"
+                                },
+                "routes":  {
+                               "defaultRoutes":  [
+                                                     {
+                                                         "interfaceIndex":  12,
+                                                         "interfaceAlias":  "utun119",
+                                                         "description":  "sing-tun Tunnel",
+                                                         "nextHop":  "10.99.0.2",
+                                                         "routeMetric":  0,
+                                                         "interfaceMetric":  0,
+                                                         "totalMetric":  0,
+                                                         "tunnelLike":  true
+                                                     },
+                                                     {
+                                                         "interfaceIndex":  7,
+                                                         "interfaceAlias":  "WLAN",
+                                                         "description":  "Killer(TM) Wi-Fi 7 BE1750x 320MHz Wireless Network Adapter (BE200NGW)",
+                                                         "nextHop":  "10.133.167.254",
+                                                         "routeMetric":  0,
+                                                         "interfaceMetric":  45,
+                                                         "totalMetric":  45,
+                                                         "tunnelLike":  false
+                                                     }
+                                                 ],
+                               "winner":  {
+                                              "interfaceIndex":  12,
+                                              "interfaceAlias":  "utun119",
+                                              "description":  "sing-tun Tunnel",
+                                              "nextHop":  "10.99.0.2",
+                                              "routeMetric":  0,
+                                              "interfaceMetric":  0,
+                                              "totalMetric":  0,
+                                              "tunnelLike":  true
+                                          },
+                               "winnerIsTunnel":  true,
+                               "explanation":  "every external IPv4 destination is routed into utun119 (description \"sing-tun Tunnel\", metric 0); DIRECT is therefore a tunnelled path, not a raw NIC path"
+                           },
+                "stack":  {
+                              "processes":  [
+                                                {
+                                                    "pid":  12908,
+                                                    "name":  "clash-verge",
+                                                    "wsMb":  27.5,
+                                                    "privateMb":  15.3,
+                                                    "cpuSec":  182.2,
+                                                    "startedAt":  "2026-11-28T00:55:04.5389844-08:00"
+                                                },
+                                                {
+                                                    "pid":  45380,
+                                                    "name":  "magicspeed",
+                                                    "wsMb":  89.5,
+                                                    "privateMb":  107.8,
+                                                    "cpuSec":  362.2,
+                                                    "startedAt":  "2026-11-28T05:43:00.2941661-08:00"
+                                                },
+                                                {
+                                                    "pid":  9276,
+                                                    "name":  "StarSky",
+                                                    "wsMb":  107.4,
+                                                    "privateMb":  139.5,
+                                                    "cpuSec":  3091.8,
+                                                    "startedAt":  "2026-11-27T21:22:50.0872720-08:00"
+                                                },
+                                                {
+                                                    "pid":  47056,
+                                                    "name":  "verge-mihomo",
+                                                    "wsMb":  38.8,
+                                                    "privateMb":  87.4,
+                                                    "cpuSec":  175.1,
+                                                    "startedAt":  "2026-11-28T00:55:06.1731170-08:00"
+                                                }
+                                            ],
+                              "listeners":  [
+                                                {
+                                                    "localAddress":  "127.0.0.1",
+                                                    "localPort":  7897,
+                                                    "pid":  47056,
+                                                    "process":  "verge-mihomo"
+                                                },
+                                                {
+                                                    "localAddress":  "127.0.0.1",
+                                                    "localPort":  11119,
+                                                    "pid":  45380,
+                                                    "process":  "magicspeed"
+                                                }
+                                            ]
+                          },
+                "tcp":  {
+                            "total":  1192,
+                            "byState":  [
+                                            {
+                                                "state":  "TimeWait",
+                                                "count":  490
+                                            },
+                                            {
+                                                "state":  "Established",
+                                                "count":  332
+                                            },
+                                            {
+                                                "state":  "Bound",
+                                                "count":  277
+                                            },
+                                            {
+                                                "state":  "Listen",
+                                                "count":  68
+                                            },
+                                            {
+                                                "state":  "CloseWait",
+                                                "count":  20
+                                            },
+                                            {
+                                                "state":  "FinWait2",
+                                                "count":  5
+                                            }
+                                        ],
+                            "byProcess":  [
+                                              {
+                                                  "pid":  0,
+                                                  "process":  "Idle",
+                                                  "count":  490
+                                              },
+                                              {
+                                                  "pid":  45380,
+                                                  "process":  "magicspeed",
+                                                  "count":  184
+                                              },
+                                              {
+                                                  "pid":  47056,
+                                                  "process":  "verge-mihomo",
+                                                  "count":  181
+                                              },
+                                              {
+                                                  "pid":  3024,
+                                                  "process":  "Doubao",
+                                                  "count":  54
+                                              },
+                                              {
+                                                  "pid":  37144,
+                                                  "process":  "chrome",
+                                                  "count":  30
+                                              },
+                                              {
+                                                  "pid":  9276,
+                                                  "process":  "StarSky",
+                                                  "count":  17
+                                              },
+                                              {
+                                                  "pid":  53292,
+                                                  "process":  "wpscloudsvr",
+                                                  "count":  15
+                                              },
+                                              {
+                                                  "pid":  7240,
+                                                  "process":  "Doubao",
+                                                  "count":  14
+                                              }
+                                          ],
+                            "note":  "a large TimeWait/Established count on the proxy process means high connection churn: every new connection re-pays the chain setup"
+                        },
+                "clash":  {
+                              "path":  "clash-verge.yaml (runtime config)",
+                              "readable":  true,
+                              "mode":  "rule",
+                              "mixedPort":  "7897",
+                              "ipv6":  "true",
+                              "tunEnable":  "false",
+                              "ruleCount":  2,
+                              "headRules":  [
+                                                "GEOIP,CN,DIRECT",
+                                                "MATCH,PROXY"
+                                            ],
+                              "proxies":  [
+                                              {
+                                                  "name":  "STAR-FIRSTHOP",
+                                                  "type":  "http",
+                                                  "server":  "127.0.0.1",
+                                                  "port":  "11119",
+                                                  "dialerProxy":  null
+                                              },
+                                              {
+                                                  "name":  "US-WA-SOCKS5",
+                                                  "type":  "socks5",
+                                                  "server":  "72.245.197.103",
+                                                  "port":  "9506",
+                                                  "dialerProxy":  "STAR-FIRSTHOP"
+                                              }
+                                          ],
+                              "tcpConcurrent":  "true",
+                              "unifiedDelay":  "true",
+                              "note":  "credential lines are skipped, never parsed"
+                          },
+                "mihomo":  "curl 8.23.0 (Windows) libcurl/8.23.0 Schannel zlib/1.3.2 WinIDN WinLDAP",
+                "curl":  "curl 8.23.0 (Windows) libcurl/8.23.0 Schannel zlib/1.3.2 WinIDN WinLDAP"
+            },
+    "matrix":  [
+                   {
+                       "path":  "DIRECT",
+                       "pathLabel":  "DIRECT (OS routing)",
+                       "via":  "DIRECT",
+                       "proxy":  "",
+                       "target":  "cloudflare-trace",
+                       "targetClass":  "FOREIGN",
+                       "url":  "https://www.cloudflare.com/cdn-cgi/trace",
+                       "samples":  5,
+                       "pass":  5,
+                       "fail":  0,
+                       "failRatePct":  0,
+                       "transport":  "OK",
+                       "httpStatus":  200,
+                       "egressIp":  "107.149.115.70",
+                       "egressMatch":  false,
+                       "bytes":  217,
+                       "dns":  {
+                                   "n":  5,
+                                   "p50":  18,
+                                   "p95":  511,
+                                   "min":  11,
+                                   "max":  511,
+                                   "stdev":  221,
+                                   "spreadPct":  2739
+                               },
+                       "connect":  {
+                                       "n":  5,
+                                       "p50":  23,
+                                       "p95":  516,
+                                       "min":  18,
+                                       "max":  516,
+                                       "stdev":  220,
+                                       "spreadPct":  2143
+                                   },
+                       "appconnect":  {
+                                          "n":  5,
+                                          "p50":  1220,
+                                          "p95":  3126,
+                                          "min":  1125,
+                                          "max":  3126,
+                                          "stdev":  869,
+                                          "spreadPct":  156
+                                      },
+                       "ttfb":  {
+                                    "n":  5,
+                                    "p50":  1608,
+                                    "p95":  3485,
+                                    "min":  1482,
+                                    "max":  3485,
+                                    "stdev":  854,
+                                    "spreadPct":  117
+                                },
+                       "total":  {
+                                     "n":  5,
+                                     "p50":  1610,
+                                     "p95":  3486,
+                                     "min":  1483,
+                                     "max":  3486,
+                                     "stdev":  854,
+                                     "spreadPct":  117
+                                 },
+                       "setupMs":  {
+                                       "n":  5,
+                                       "p50":  1183,
+                                       "p95":  2610,
+                                       "min":  1107,
+                                       "max":  2610,
+                                       "stdev":  685,
+                                       "spreadPct":  121
+                                   },
+                       "waitMs":  {
+                                      "n":  5,
+                                      "p50":  359,
+                                      "p95":  389,
+                                      "min":  290,
+                                      "max":  389,
+                                      "stdev":  39,
+                                      "spreadPct":  8
+                                  },
+                       "download":  {
+                                        "n":  5,
+                                        "p50":  1,
+                                        "p95":  1,
+                                        "min":  1,
+                                        "max":  1,
+                                        "stdev":  0,
+                                        "spreadPct":  0
+                                    },
+                       "throughputKBsP50":  null,
+                       "err":  ""
+                   },
+                   {
+                       "path":  "DIRECT",
+                       "pathLabel":  "DIRECT (OS routing)",
+                       "via":  "DIRECT",
+                       "proxy":  "",
+                       "target":  "ipify",
+                       "targetClass":  "FOREIGN",
+                       "url":  "https://api.ipify.org",
+                       "samples":  5,
+                       "pass":  5,
+                       "fail":  0,
+                       "failRatePct":  0,
+                       "transport":  "OK",
+                       "httpStatus":  200,
+                       "egressIp":  "107.149.115.70",
+                       "egressMatch":  false,
+                       "bytes":  14,
+                       "dns":  {
+                                   "n":  5,
+                                   "p50":  22,
+                                   "p95":  26,
+                                   "min":  20,
+                                   "max":  26,
+                                   "stdev":  2,
+                                   "spreadPct":  18
+                               },
+                       "connect":  {
+                                       "n":  5,
+                                       "p50":  27,
+                                       "p95":  33,
+                                       "min":  26,
+                                       "max":  33,
+                                       "stdev":  3,
+                                       "spreadPct":  22
+                                   },
+                       "appconnect":  {
+                                          "n":  5,
+                                          "p50":  1331,
+                                          "p95":  2329,
+                                          "min":  1190,
+                                          "max":  2329,
+                                          "stdev":  546,
+                                          "spreadPct":  75
+                                      },
+                       "ttfb":  {
+                                    "n":  5,
+                                    "p50":  2554,
+                                    "p95":  3692,
+                                    "min":  1664,
+                                    "max":  3692,
+                                    "stdev":  830,
+                                    "spreadPct":  45
+                                },
+                       "total":  {
+                                     "n":  5,
+                                     "p50":  2555,
+                                     "p95":  3693,
+                                     "min":  1665,
+                                     "max":  3693,
+                                     "stdev":  830,
+                                     "spreadPct":  45
+                                 },
+                       "setupMs":  {
+                                       "n":  5,
+                                       "p50":  1304,
+                                       "p95":  2302,
+                                       "min":  1157,
+                                       "max":  2302,
+                                       "stdev":  548,
+                                       "spreadPct":  77
+                                   },
+                       "waitMs":  {
+                                      "n":  5,
+                                      "p50":  438,
+                                      "p95":  2502,
+                                      "min":  418,
+                                      "max":  2502,
+                                      "stdev":  923,
+                                      "spreadPct":  471
+                                  },
+                       "download":  {
+                                        "n":  5,
+                                        "p50":  1,
+                                        "p95":  1,
+                                        "min":  1,
+                                        "max":  1,
+                                        "stdev":  0,
+                                        "spreadPct":  0
+                                    },
+                       "throughputKBsP50":  null,
+                       "err":  ""
+                   },
+                   {
+                       "path":  "DIRECT",
+                       "pathLabel":  "DIRECT (OS routing)",
+                       "via":  "DIRECT",
+                       "proxy":  "",
+                       "target":  "baidu",
+                       "targetClass":  "DOMESTIC",
+                       "url":  "https://www.baidu.com",
+                       "samples":  5,
+                       "pass":  5,
+                       "fail":  0,
+                       "failRatePct":  0,
+                       "transport":  "OK",
+                       "httpStatus":  200,
+                       "egressIp":  null,
+                       "egressMatch":  null,
+                       "bytes":  2443,
+                       "dns":  {
+                                   "n":  5,
+                                   "p50":  16,
+                                   "p95":  33,
+                                   "min":  9,
+                                   "max":  33,
+                                   "stdev":  9,
+                                   "spreadPct":  106
+                               },
+                       "connect":  {
+                                       "n":  5,
+                                       "p50":  23,
+                                       "p95":  38,
+                                       "min":  16,
+                                       "max":  38,
+                                       "stdev":  8,
+                                       "spreadPct":  65
+                                   },
+                       "appconnect":  {
+                                          "n":  5,
+                                          "p50":  167,
+                                          "p95":  174,
+                                          "min":  157,
+                                          "max":  174,
+                                          "stdev":  6,
+                                          "spreadPct":  4
+                                      },
+                       "ttfb":  {
+                                    "n":  5,
+                                    "p50":  208,
+                                    "p95":  216,
+                                    "min":  195,
+                                    "max":  216,
+                                    "stdev":  8,
+                                    "spreadPct":  4
+                                },
+                       "total":  {
+                                     "n":  5,
+                                     "p50":  209,
+                                     "p95":  217,
+                                     "min":  196,
+                                     "max":  217,
+                                     "stdev":  8,
+                                     "spreadPct":  4
+                                 },
+                       "setupMs":  {
+                                       "n":  5,
+                                       "p50":  138,
+                                       "p95":  155,
+                                       "min":  135,
+                                       "max":  155,
+                                       "stdev":  8,
+                                       "spreadPct":  12
+                                   },
+                       "waitMs":  {
+                                      "n":  5,
+                                      "p50":  40,
+                                      "p95":  44,
+                                      "min":  38,
+                                      "max":  44,
+                                      "stdev":  2,
+                                      "spreadPct":  10
+                                  },
+                       "download":  {
+                                        "n":  5,
+                                        "p50":  1,
+                                        "p95":  1,
+                                        "min":  1,
+                                        "max":  1,
+                                        "stdev":  0,
+                                        "spreadPct":  0
+                                    },
+                       "throughputKBsP50":  null,
+                       "err":  ""
+                   },
+                   {
+                       "path":  "DIRECT",
+                       "pathLabel":  "DIRECT (OS routing)",
+                       "via":  "DIRECT",
+                       "proxy":  "",
+                       "target":  "ipinfo-ip",
+                       "targetClass":  "EGRESS-ECHO",
+                       "url":  "https://ipinfo.io/ip",
+                       "samples":  5,
+                       "pass":  5,
+                       "fail":  0,
+                       "failRatePct":  0,
+                       "transport":  "OK",
+                       "httpStatus":  200,
+                       "egressIp":  "107.149.115.70",
+                       "egressMatch":  false,
+                       "bytes":  14,
+                       "dns":  {
+                                   "n":  5,
+                                   "p50":  20,
+                                   "p95":  505,
+                                   "min":  11,
+                                   "max":  505,
+                                   "stdev":  218,
+                                   "spreadPct":  2425
+                               },
+                       "connect":  {
+                                       "n":  5,
+                                       "p50":  26,
+                                       "p95":  512,
+                                       "min":  16,
+                                       "max":  512,
+                                       "stdev":  219,
+                                       "spreadPct":  1869
+                                   },
+                       "appconnect":  {
+                                          "n":  5,
+                                          "p50":  1362,
+                                          "p95":  2254,
+                                          "min":  1103,
+                                          "max":  2254,
+                                          "stdev":  463,
+                                          "spreadPct":  65
+                                      },
+                       "ttfb":  {
+                                    "n":  5,
+                                    "p50":  1653,
+                                    "p95":  2629,
+                                    "min":  1492,
+                                    "max":  2629,
+                                    "stdev":  465,
+                                    "spreadPct":  59
+                                },
+                       "total":  {
+                                     "n":  5,
+                                     "p50":  1654,
+                                     "p95":  2630,
+                                     "min":  1492,
+                                     "max":  2630,
+                                     "stdev":  465,
+                                     "spreadPct":  59
+                                 },
+                       "setupMs":  {
+                                       "n":  5,
+                                       "p50":  1135,
+                                       "p95":  2225,
+                                       "min":  850,
+                                       "max":  2225,
+                                       "stdev":  535,
+                                       "spreadPct":  96
+                                   },
+                       "waitMs":  {
+                                      "n":  5,
+                                      "p50":  389,
+                                      "p95":  476,
+                                      "min":  291,
+                                      "max":  476,
+                                      "stdev":  66,
+                                      "spreadPct":  22
+                                  },
+                       "download":  {
+                                        "n":  5,
+                                        "p50":  1,
+                                        "p95":  1,
+                                        "min":  1,
+                                        "max":  1,
+                                        "stdev":  0,
+                                        "spreadPct":  0
+                                    },
+                       "throughputKBsP50":  null,
+                       "err":  ""
+                   },
+                   {
+                       "path":  "DIRECT",
+                       "pathLabel":  "DIRECT (OS routing)",
+                       "via":  "DIRECT",
+                       "proxy":  "",
+                       "target":  "github",
+                       "targetClass":  "FOREIGN-HEAVY",
+                       "url":  "https://github.com",
+                       "samples":  5,
+                       "pass":  5,
+                       "fail":  0,
+                       "failRatePct":  0,
+                       "transport":  "OK",
+                       "httpStatus":  200,
+                       "egressIp":  null,
+                       "egressMatch":  null,
+                       "bytes":  537374,
+                       "dns":  {
+                                   "n":  5,
+                                   "p50":  22,
+                                   "p95":  509,
+                                   "min":  9,
+                                   "max":  509,
+                                   "stdev":  269,
+                                   "spreadPct":  2214
+                               },
+                       "connect":  {
+                                       "n":  5,
+                                       "p50":  36,
+                                       "p95":  518,
+                                       "min":  16,
+                                       "max":  518,
+                                       "stdev":  267,
+                                       "spreadPct":  1339
+                                   },
+                       "appconnect":  {
+                                          "n":  5,
+                                          "p50":  2174,
+                                          "p95":  4375,
+                                          "min":  1517,
+                                          "max":  4375,
+                                          "stdev":  1161,
+                                          "spreadPct":  101
+                                      },
+                       "ttfb":  {
+                                    "n":  5,
+                                    "p50":  2967,
+                                    "p95":  4819,
+                                    "min":  2341,
+                                    "max":  4819,
+                                    "stdev":  1012,
+                                    "spreadPct":  62
+                                },
+                       "total":  {
+                                     "n":  5,
+                                     "p50":  8884,
+                                     "p95":  10687,
+                                     "min":  7299,
+                                     "max":  10687,
+                                     "stdev":  1291,
+                                     "spreadPct":  20
+                                 },
+                       "setupMs":  {
+                                       "n":  5,
+                                       "p50":  2158,
+                                       "p95":  4347,
+                                       "min":  1138,
+                                       "max":  4347,
+                                       "stdev":  1248,
+                                       "spreadPct":  101
+                                   },
+                       "waitMs":  {
+                                      "n":  5,
+                                      "p50":  824,
+                                      "p95":  897,
+                                      "min":  444,
+                                      "max":  897,
+                                      "stdev":  184,
+                                      "spreadPct":  9
+                                  },
+                       "download":  {
+                                        "n":  5,
+                                        "p50":  5940,
+                                        "p95":  7720,
+                                        "min":  4065,
+                                        "max":  7720,
+                                        "stdev":  1390,
+                                        "spreadPct":  30
+                                    },
+                       "throughputKBsP50":  88,
+                       "err":  ""
+                   },
+                   {
+                       "path":  "7897",
+                       "pathLabel":  "CLASH-7897 (mixed)",
+                       "via":  "PROXY",
+                       "proxy":  "http://127.0.0.1:7897",
+                       "target":  "cloudflare-trace",
+                       "targetClass":  "FOREIGN",
+                       "url":  "https://www.cloudflare.com/cdn-cgi/trace",
+                       "samples":  5,
+                       "pass":  4,
+                       "fail":  1,
+                       "failRatePct":  20,
+                       "transport":  "TLS_FAIL",
+                       "httpStatus":  null,
+                       "egressIp":  "72.245.197.103",
+                       "egressMatch":  true,
+                       "bytes":  216,
+                       "dns":  {
+                                   "n":  4,
+                                   "p50":  0,
+                                   "p95":  0,
+                                   "min":  0,
+                                   "max":  0,
+                                   "stdev":  0,
+                                   "spreadPct":  null
+                               },
+                       "connect":  {
+                                       "n":  4,
+                                       "p50":  2,
+                                       "p95":  2,
+                                       "min":  2,
+                                       "max":  2,
+                                       "stdev":  0,
+                                       "spreadPct":  0
+                                   },
+                       "appconnect":  {
+                                          "n":  4,
+                                          "p50":  4715,
+                                          "p95":  5128,
+                                          "min":  2954,
+                                          "max":  5128,
+                                          "stdev":  943,
+                                          "spreadPct":  9
+                                      },
+                       "ttfb":  {
+                                    "n":  4,
+                                    "p50":  5612,
+                                    "p95":  5953,
+                                    "min":  3369,
+                                    "max":  5953,
+                                    "stdev":  1149,
+                                    "spreadPct":  6
+                                },
+                       "total":  {
+                                     "n":  4,
+                                     "p50":  5613,
+                                     "p95":  5955,
+                                     "min":  3370,
+                                     "max":  5955,
+                                     "stdev":  1150,
+                                     "spreadPct":  6
+                                 },
+                       "setupMs":  {
+                                       "n":  4,
+                                       "p50":  4713,
+                                       "p95":  5127,
+                                       "min":  2952,
+                                       "max":  5127,
+                                       "stdev":  943,
+                                       "spreadPct":  9
+                                   },
+                       "waitMs":  {
+                                      "n":  4,
+                                      "p50":  483,
+                                      "p95":  1641,
+                                      "min":  415,
+                                      "max":  1641,
+                                      "stdev":  600,
+                                      "spreadPct":  240
+                                  },
+                       "download":  {
+                                        "n":  4,
+                                        "p50":  1,
+                                        "p95":  2,
+                                        "min":  1,
+                                        "max":  2,
+                                        "stdev":  1,
+                                        "spreadPct":  100
+                                    },
+                       "throughputKBsP50":  null,
+                       "err":  "curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed 所在位置 D:\\claude防封\\cab-perf\\proxy_v4\\tools\\diag-contract.ps1:304 字符: 20"
+                   },
+                   {
+                       "path":  "7897",
+                       "pathLabel":  "CLASH-7897 (mixed)",
+                       "via":  "PROXY",
+                       "proxy":  "http://127.0.0.1:7897",
+                       "target":  "ipify",
+                       "targetClass":  "FOREIGN",
+                       "url":  "https://api.ipify.org",
+                       "samples":  5,
+                       "pass":  4,
+                       "fail":  1,
+                       "failRatePct":  20,
+                       "transport":  "TLS_FAIL",
+                       "httpStatus":  null,
+                       "egressIp":  "72.245.197.103",
+                       "egressMatch":  true,
+                       "bytes":  14,
+                       "dns":  {
+                                   "n":  4,
+                                   "p50":  0,
+                                   "p95":  0,
+                                   "min":  0,
+                                   "max":  0,
+                                   "stdev":  0,
+                                   "spreadPct":  null
+                               },
+                       "connect":  {
+                                       "n":  4,
+                                       "p50":  2,
+                                       "p95":  2,
+                                       "min":  1,
+                                       "max":  2,
+                                       "stdev":  0,
+                                       "spreadPct":  0
+                                   },
+                       "appconnect":  {
+                                          "n":  4,
+                                          "p50":  4709,
+                                          "p95":  5704,
+                                          "min":  3277,
+                                          "max":  5704,
+                                          "stdev":  996,
+                                          "spreadPct":  21
+                                      },
+                       "ttfb":  {
+                                    "n":  4,
+                                    "p50":  5951,
+                                    "p95":  6151,
+                                    "min":  4712,
+                                    "max":  6151,
+                                    "stdev":  674,
+                                    "spreadPct":  3
+                                },
+                       "total":  {
+                                     "n":  4,
+                                     "p50":  5952,
+                                     "p95":  6152,
+                                     "min":  4712,
+                                     "max":  6152,
+                                     "stdev":  674,
+                                     "spreadPct":  3
+                                 },
+                       "setupMs":  {
+                                       "n":  4,
+                                       "p50":  4708,
+                                       "p95":  5702,
+                                       "min":  3275,
+                                       "max":  5702,
+                                       "stdev":  996,
+                                       "spreadPct":  21
+                                   },
+                       "waitMs":  {
+                                      "n":  4,
+                                      "p50":  1374,
+                                      "p95":  1435,
+                                      "min":  447,
+                                      "max":  1435,
+                                      "stdev":  552,
+                                      "spreadPct":  4
+                                  },
+                       "download":  {
+                                        "n":  4,
+                                        "p50":  1,
+                                        "p95":  1,
+                                        "min":  1,
+                                        "max":  1,
+                                        "stdev":  0,
+                                        "spreadPct":  0
+                                    },
+                       "throughputKBsP50":  null,
+                       "err":  "curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed 所在位置 D:\\claude防封\\cab-perf\\proxy_v4\\tools\\diag-contract.ps1:304 字符: 20"
+                   },
+                   {
+                       "path":  "7897",
+                       "pathLabel":  "CLASH-7897 (mixed)",
+                       "via":  "PROXY",
+                       "proxy":  "http://127.0.0.1:7897",
+                       "target":  "baidu",
+                       "targetClass":  "DOMESTIC",
+                       "url":  "https://www.baidu.com",
+                       "samples":  5,
+                       "pass":  5,
+                       "fail":  0,
+                       "failRatePct":  0,
+                       "transport":  "OK",
+                       "httpStatus":  200,
+                       "egressIp":  null,
+                       "egressMatch":  null,
+                       "bytes":  2443,
+                       "dns":  {
+                                   "n":  5,
+                                   "p50":  0,
+                                   "p95":  0,
+                                   "min":  0,
+                                   "max":  0,
+                                   "stdev":  0,
+                                   "spreadPct":  null
+                               },
+                       "connect":  {
+                                       "n":  5,
+                                       "p50":  2,
+                                       "p95":  2,
+                                       "min":  1,
+                                       "max":  2,
+                                       "stdev":  0,
+                                       "spreadPct":  0
+                                   },
+                       "appconnect":  {
+                                          "n":  5,
+                                          "p50":  217,
+                                          "p95":  233,
+                                          "min":  185,
+                                          "max":  233,
+                                          "stdev":  20,
+                                          "spreadPct":  7
+                                      },
+                       "ttfb":  {
+                                    "n":  5,
+                                    "p50":  284,
+                                    "p95":  299,
+                                    "min":  256,
+                                    "max":  299,
+                                    "stdev":  16,
+                                    "spreadPct":  5
+                                },
+                       "total":  {
+                                     "n":  5,
+                                     "p50":  285,
+                                     "p95":  303,
+                                     "min":  257,
+                                     "max":  303,
+                                     "stdev":  17,
+                                     "spreadPct":  6
+                                 },
+                       "setupMs":  {
+                                       "n":  5,
+                                       "p50":  215,
+                                       "p95":  232,
+                                       "min":  183,
+                                       "max":  232,
+                                       "stdev":  20,
+                                       "spreadPct":  8
+                                   },
+                       "waitMs":  {
+                                      "n":  5,
+                                      "p50":  67,
+                                      "p95":  72,
+                                      "min":  58,
+                                      "max":  72,
+                                      "stdev":  6,
+                                      "spreadPct":  7
+                                  },
+                       "download":  {
+                                        "n":  5,
+                                        "p50":  1,
+                                        "p95":  4,
+                                        "min":  1,
+                                        "max":  4,
+                                        "stdev":  2,
+                                        "spreadPct":  300
+                                    },
+                       "throughputKBsP50":  null,
+                       "err":  ""
+                   },
+                   {
+                       "path":  "7897",
+                       "pathLabel":  "CLASH-7897 (mixed)",
+                       "via":  "PROXY",
+                       "proxy":  "http://127.0.0.1:7897",
+                       "target":  "ipinfo-ip",
+                       "targetClass":  "EGRESS-ECHO",
+                       "url":  "https://ipinfo.io/ip",
+                       "samples":  5,
+                       "pass":  3,
+                       "fail":  2,
+                       "failRatePct":  40,
+                       "transport":  "TLS_FAIL",
+                       "httpStatus":  null,
+                       "egressIp":  "72.245.197.103",
+                       "egressMatch":  true,
+                       "bytes":  14,
+                       "dns":  {
+                                   "n":  3,
+                                   "p50":  0,
+                                   "p95":  0,
+                                   "min":  0,
+                                   "max":  0,
+                                   "stdev":  0,
+                                   "spreadPct":  null
+                               },
+                       "connect":  {
+                                       "n":  3,
+                                       "p50":  1,
+                                       "p95":  2,
+                                       "min":  1,
+                                       "max":  2,
+                                       "stdev":  0,
+                                       "spreadPct":  100
+                                   },
+                       "appconnect":  {
+                                          "n":  3,
+                                          "p50":  4300,
+                                          "p95":  5108,
+                                          "min":  3211,
+                                          "max":  5108,
+                                          "stdev":  952,
+                                          "spreadPct":  19
+                                      },
+                       "ttfb":  {
+                                    "n":  3,
+                                    "p50":  4840,
+                                    "p95":  5542,
+                                    "min":  3727,
+                                    "max":  5542,
+                                    "stdev":  915,
+                                    "spreadPct":  15
+                                },
+                       "total":  {
+                                     "n":  3,
+                                     "p50":  4840,
+                                     "p95":  5543,
+                                     "min":  3728,
+                                     "max":  5543,
+                                     "stdev":  915,
+                                     "spreadPct":  15
+                                 },
+                       "setupMs":  {
+                                       "n":  3,
+                                       "p50":  4298,
+                                       "p95":  5107,
+                                       "min":  3209,
+                                       "max":  5107,
+                                       "stdev":  952,
+                                       "spreadPct":  19
+                                   },
+                       "waitMs":  {
+                                      "n":  3,
+                                      "p50":  516,
+                                      "p95":  540,
+                                      "min":  434,
+                                      "max":  540,
+                                      "stdev":  56,
+                                      "spreadPct":  5
+                                  },
+                       "download":  {
+                                        "n":  3,
+                                        "p50":  1,
+                                        "p95":  1,
+                                        "min":  1,
+                                        "max":  1,
+                                        "stdev":  0,
+                                        "spreadPct":  0
+                                    },
+                       "throughputKBsP50":  null,
+                       "err":  "curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed 所在位置 D:\\claude防封\\cab-perf\\proxy_v4\\tools\\diag-contract.ps1:304 字符: 20"
+                   },
+                   {
+                       "path":  "7897",
+                       "pathLabel":  "CLASH-7897 (mixed)",
+                       "via":  "PROXY",
+                       "proxy":  "http://127.0.0.1:7897",
+                       "target":  "github",
+                       "targetClass":  "FOREIGN-HEAVY",
+                       "url":  "https://github.com",
+                       "samples":  5,
+                       "pass":  3,
+                       "fail":  2,
+                       "failRatePct":  40,
+                       "transport":  "TLS_FAIL",
+                       "httpStatus":  null,
+                       "egressIp":  null,
+                       "egressMatch":  null,
+                       "bytes":  537214,
+                       "dns":  {
+                                   "n":  3,
+                                   "p50":  0,
+                                   "p95":  0,
+                                   "min":  0,
+                                   "max":  0,
+                                   "stdev":  0,
+                                   "spreadPct":  null
+                               },
+                       "connect":  {
+                                       "n":  3,
+                                       "p50":  1,
+                                       "p95":  1,
+                                       "min":  1,
+                                       "max":  1,
+                                       "stdev":  0,
+                                       "spreadPct":  0
+                                   },
+                       "appconnect":  {
+                                          "n":  3,
+                                          "p50":  3796,
+                                          "p95":  3983,
+                                          "min":  2715,
+                                          "max":  3983,
+                                          "stdev":  684,
+                                          "spreadPct":  5
+                                      },
+                       "ttfb":  {
+                                    "n":  3,
+                                    "p50":  4541,
+                                    "p95":  5201,
+                                    "min":  3618,
+                                    "max":  5201,
+                                    "stdev":  795,
+                                    "spreadPct":  15
+                                },
+                       "total":  {
+                                     "n":  3,
+                                     "p50":  10546,
+                                     "p95":  12129,
+                                     "min":  9442,
+                                     "max":  12129,
+                                     "stdev":  1351,
+                                     "spreadPct":  15
+                                 },
+                       "setupMs":  {
+                                       "n":  3,
+                                       "p50":  3794,
+                                       "p95":  3982,
+                                       "min":  2714,
+                                       "max":  3982,
+                                       "stdev":  684,
+                                       "spreadPct":  5
+                                   },
+                       "waitMs":  {
+                                      "n":  3,
+                                      "p50":  903,
+                                      "p95":  1406,
+                                      "min":  558,
+                                      "max":  1406,
+                                      "stdev":  426,
+                                      "spreadPct":  56
+                                  },
+                       "download":  {
+                                        "n":  3,
+                                        "p50":  5824,
+                                        "p95":  7588,
+                                        "min":  5344,
+                                        "max":  7588,
+                                        "stdev":  1181,
+                                        "spreadPct":  30
+                                    },
+                       "throughputKBsP50":  90,
+                       "err":  "curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed 所在位置 D:\\claude防封\\cab-perf\\proxy_v4\\tools\\diag-contract.ps1:304 字符: 20"
+                   },
+                   {
+                       "path":  "11119",
+                       "pathLabel":  "FIRSTHOP-11119",
+                       "via":  "PROXY",
+                       "proxy":  "http://127.0.0.1:11119",
+                       "target":  "cloudflare-trace",
+                       "targetClass":  "FOREIGN",
+                       "url":  "https://www.cloudflare.com/cdn-cgi/trace",
+                       "samples":  5,
+                       "pass":  5,
+                       "fail":  0,
+                       "failRatePct":  0,
+                       "transport":  "OK",
+                       "httpStatus":  200,
+                       "egressIp":  "107.149.115.70",
+                       "egressMatch":  false,
+                       "bytes":  216,
+                       "dns":  {
+                                   "n":  5,
+                                   "p50":  0,
+                                   "p95":  0,
+                                   "min":  0,
+                                   "max":  0,
+                                   "stdev":  0,
+                                   "spreadPct":  null
+                               },
+                       "connect":  {
+                                       "n":  5,
+                                       "p50":  2,
+                                       "p95":  13,
+                                       "min":  1,
+                                       "max":  13,
+                                       "stdev":  5,
+                                       "spreadPct":  550
+                                   },
+                       "appconnect":  {
+                                          "n":  5,
+                                          "p50":  1198,
+                                          "p95":  3651,
+                                          "min":  1129,
+                                          "max":  3651,
+                                          "stdev":  1299,
+                                          "spreadPct":  205
+                                      },
+                       "ttfb":  {
+                                    "n":  5,
+                                    "p50":  1562,
+                                    "p95":  3994,
+                                    "min":  1481,
+                                    "max":  3994,
+                                    "stdev":  1298,
+                                    "spreadPct":  156
+                                },
+                       "total":  {
+                                     "n":  5,
+                                     "p50":  1562,
+                                     "p95":  3995,
+                                     "min":  1482,
+                                     "max":  3995,
+                                     "stdev":  1298,
+                                     "spreadPct":  156
+                                 },
+                       "setupMs":  {
+                                       "n":  5,
+                                       "p50":  1197,
+                                       "p95":  3649,
+                                       "min":  1127,
+                                       "max":  3649,
+                                       "stdev":  1296,
+                                       "spreadPct":  205
+                                   },
+                       "waitMs":  {
+                                      "n":  5,
+                                      "p50":  363,
+                                      "p95":  385,
+                                      "min":  344,
+                                      "max":  385,
+                                      "stdev":  17,
+                                      "spreadPct":  6
+                                  },
+                       "download":  {
+                                        "n":  5,
+                                        "p50":  1,
+                                        "p95":  1,
+                                        "min":  0,
+                                        "max":  1,
+                                        "stdev":  0,
+                                        "spreadPct":  0
+                                    },
+                       "throughputKBsP50":  null,
+                       "err":  ""
+                   },
+                   {
+                       "path":  "11119",
+                       "pathLabel":  "FIRSTHOP-11119",
+                       "via":  "PROXY",
+                       "proxy":  "http://127.0.0.1:11119",
+                       "target":  "ipify",
+                       "targetClass":  "FOREIGN",
+                       "url":  "https://api.ipify.org",
+                       "samples":  5,
+                       "pass":  4,
+                       "fail":  1,
+                       "failRatePct":  20,
+                       "transport":  "TLS_FAIL",
+                       "httpStatus":  null,
+                       "egressIp":  "107.149.115.70",
+                       "egressMatch":  false,
+                       "bytes":  14,
+                       "dns":  {
+                                   "n":  4,
+                                   "p50":  0,
+                                   "p95":  0,
+                                   "min":  0,
+                                   "max":  0,
+                                   "stdev":  0,
+                                   "spreadPct":  null
+                               },
+                       "connect":  {
+                                       "n":  4,
+                                       "p50":  2,
+                                       "p95":  2,
+                                       "min":  1,
+                                       "max":  2,
+                                       "stdev":  0,
+                                       "spreadPct":  0
+                                   },
+                       "appconnect":  {
+                                          "n":  4,
+                                          "p50":  2988,
+                                          "p95":  3676,
+                                          "min":  1754,
+                                          "max":  3676,
+                                          "stdev":  878,
+                                          "spreadPct":  23
+                                      },
+                       "ttfb":  {
+                                    "n":  4,
+                                    "p50":  3392,
+                                    "p95":  4202,
+                                    "min":  2203,
+                                    "max":  4202,
+                                    "stdev":  914,
+                                    "spreadPct":  24
+                                },
+                       "total":  {
+                                     "n":  4,
+                                     "p50":  3393,
+                                     "p95":  4203,
+                                     "min":  2203,
+                                     "max":  4203,
+                                     "stdev":  914,
+                                     "spreadPct":  24
+                                 },
+                       "setupMs":  {
+                                       "n":  4,
+                                       "p50":  2987,
+                                       "p95":  3675,
+                                       "min":  1753,
+                                       "max":  3675,
+                                       "stdev":  878,
+                                       "spreadPct":  23
+                                   },
+                       "waitMs":  {
+                                      "n":  4,
+                                      "p50":  449,
+                                      "p95":  526,
+                                      "min":  403,
+                                      "max":  526,
+                                      "stdev":  58,
+                                      "spreadPct":  17
+                                  },
+                       "download":  {
+                                        "n":  4,
+                                        "p50":  1,
+                                        "p95":  1,
+                                        "min":  1,
+                                        "max":  1,
+                                        "stdev":  0,
+                                        "spreadPct":  0
+                                    },
+                       "throughputKBsP50":  null,
+                       "err":  "curl: (35) Recv failure: Connection was reset 所在位置 D:\\claude防封\\cab-perf\\proxy_v4\\tools\\diag-contract.ps1:304 字符: 20"
+                   },
+                   {
+                       "path":  "11119",
+                       "pathLabel":  "FIRSTHOP-11119",
+                       "via":  "PROXY",
+                       "proxy":  "http://127.0.0.1:11119",
+                       "target":  "baidu",
+                       "targetClass":  "DOMESTIC",
+                       "url":  "https://www.baidu.com",
+                       "samples":  5,
+                       "pass":  5,
+                       "fail":  0,
+                       "failRatePct":  0,
+                       "transport":  "OK",
+                       "httpStatus":  200,
+                       "egressIp":  null,
+                       "egressMatch":  null,
+                       "bytes":  2443,
+                       "dns":  {
+                                   "n":  5,
+                                   "p50":  0,
+                                   "p95":  0,
+                                   "min":  0,
+                                   "max":  0,
+                                   "stdev":  0,
+                                   "spreadPct":  null
+                               },
+                       "connect":  {
+                                       "n":  5,
+                                       "p50":  2,
+                                       "p95":  2,
+                                       "min":  1,
+                                       "max":  2,
+                                       "stdev":  1,
+                                       "spreadPct":  0
+                                   },
+                       "appconnect":  {
+                                          "n":  5,
+                                          "p50":  298,
+                                          "p95":  447,
+                                          "min":  219,
+                                          "max":  447,
+                                          "stdev":  96,
+                                          "spreadPct":  50
+                                      },
+                       "ttfb":  {
+                                    "n":  5,
+                                    "p50":  362,
+                                    "p95":  507,
+                                    "min":  268,
+                                    "max":  507,
+                                    "stdev":  94,
+                                    "spreadPct":  40
+                                },
+                       "total":  {
+                                     "n":  5,
+                                     "p50":  363,
+                                     "p95":  508,
+                                     "min":  270,
+                                     "max":  508,
+                                     "stdev":  94,
+                                     "spreadPct":  40
+                                 },
+                       "setupMs":  {
+                                       "n":  5,
+                                       "p50":  296,
+                                       "p95":  444,
+                                       "min":  217,
+                                       "max":  444,
+                                       "stdev":  95,
+                                       "spreadPct":  50
+                                   },
+                       "waitMs":  {
+                                      "n":  5,
+                                      "p50":  64,
+                                      "p95":  88,
+                                      "min":  49,
+                                      "max":  88,
+                                      "stdev":  14,
+                                      "spreadPct":  38
+                                  },
+                       "download":  {
+                                        "n":  5,
+                                        "p50":  1,
+                                        "p95":  2,
+                                        "min":  1,
+                                        "max":  2,
+                                        "stdev":  0,
+                                        "spreadPct":  100
+                                    },
+                       "throughputKBsP50":  null,
+                       "err":  ""
+                   },
+                   {
+                       "path":  "11119",
+                       "pathLabel":  "FIRSTHOP-11119",
+                       "via":  "PROXY",
+                       "proxy":  "http://127.0.0.1:11119",
+                       "target":  "ipinfo-ip",
+                       "targetClass":  "EGRESS-ECHO",
+                       "url":  "https://ipinfo.io/ip",
+                       "samples":  5,
+                       "pass":  5,
+                       "fail":  0,
+                       "failRatePct":  0,
+                       "transport":  "OK",
+                       "httpStatus":  200,
+                       "egressIp":  "107.149.115.70",
+                       "egressMatch":  false,
+                       "bytes":  14,
+                       "dns":  {
+                                   "n":  5,
+                                   "p50":  0,
+                                   "p95":  0,
+                                   "min":  0,
+                                   "max":  0,
+                                   "stdev":  0,
+                                   "spreadPct":  null
+                               },
+                       "connect":  {
+                                       "n":  5,
+                                       "p50":  2,
+                                       "p95":  2,
+                                       "min":  1,
+                                       "max":  2,
+                                       "stdev":  0,
+                                       "spreadPct":  0
+                                   },
+                       "appconnect":  {
+                                          "n":  5,
+                                          "p50":  2767,
+                                          "p95":  3696,
+                                          "min":  1755,
+                                          "max":  3696,
+                                          "stdev":  740,
+                                          "spreadPct":  34
+                                      },
+                       "ttfb":  {
+                                    "n":  5,
+                                    "p50":  3736,
+                                    "p95":  4142,
+                                    "min":  2185,
+                                    "max":  4142,
+                                    "stdev":  838,
+                                    "spreadPct":  11
+                                },
+                       "total":  {
+                                     "n":  5,
+                                     "p50":  3737,
+                                     "p95":  4143,
+                                     "min":  2186,
+                                     "max":  4143,
+                                     "stdev":  838,
+                                     "spreadPct":  11
+                                 },
+                       "setupMs":  {
+                                       "n":  5,
+                                       "p50":  2766,
+                                       "p95":  3694,
+                                       "min":  1753,
+                                       "max":  3694,
+                                       "stdev":  740,
+                                       "spreadPct":  34
+                                   },
+                       "waitMs":  {
+                                      "n":  5,
+                                      "p50":  438,
+                                      "p95":  1375,
+                                      "min":  420,
+                                      "max":  1375,
+                                      "stdev":  421,
+                                      "spreadPct":  214
+                                  },
+                       "download":  {
+                                        "n":  5,
+                                        "p50":  1,
+                                        "p95":  1,
+                                        "min":  1,
+                                        "max":  1,
+                                        "stdev":  0,
+                                        "spreadPct":  0
+                                    },
+                       "throughputKBsP50":  null,
+                       "err":  ""
+                   },
+                   {
+                       "path":  "11119",
+                       "pathLabel":  "FIRSTHOP-11119",
+                       "via":  "PROXY",
+                       "proxy":  "http://127.0.0.1:11119",
+                       "target":  "github",
+                       "targetClass":  "FOREIGN-HEAVY",
+                       "url":  "https://github.com",
+                       "samples":  5,
+                       "pass":  5,
+                       "fail":  0,
+                       "failRatePct":  0,
+                       "transport":  "OK",
+                       "httpStatus":  200,
+                       "egressIp":  null,
+                       "egressMatch":  null,
+                       "bytes":  537283,
+                       "dns":  {
+                                   "n":  5,
+                                   "p50":  0,
+                                   "p95":  0,
+                                   "min":  0,
+                                   "max":  0,
+                                   "stdev":  0,
+                                   "spreadPct":  null
+                               },
+                       "connect":  {
+                                       "n":  5,
+                                       "p50":  2,
+                                       "p95":  2,
+                                       "min":  1,
+                                       "max":  2,
+                                       "stdev":  0,
+                                       "spreadPct":  0
+                                   },
+                       "appconnect":  {
+                                          "n":  5,
+                                          "p50":  1258,
+                                          "p95":  5455,
+                                          "min":  1147,
+                                          "max":  5455,
+                                          "stdev":  1855,
+                                          "spreadPct":  334
+                                      },
+                       "ttfb":  {
+                                    "n":  5,
+                                    "p50":  2302,
+                                    "p95":  6411,
+                                    "min":  1623,
+                                    "max":  6411,
+                                    "stdev":  1930,
+                                    "spreadPct":  178
+                                },
+                       "total":  {
+                                     "n":  5,
+                                     "p50":  11666,
+                                     "p95":  12477,
+                                     "min":  6830,
+                                     "max":  12477,
+                                     "stdev":  2590,
+                                     "spreadPct":  7
+                                 },
+                       "setupMs":  {
+                                       "n":  5,
+                                       "p50":  1257,
+                                       "p95":  5452,
+                                       "min":  1146,
+                                       "max":  5452,
+                                       "stdev":  1855,
+                                       "spreadPct":  334
+                                   },
+                       "waitMs":  {
+                                      "n":  5,
+                                      "p50":  934,
+                                      "p95":  1044,
+                                      "min":  476,
+                                      "max":  1044,
+                                      "stdev":  222,
+                                      "spreadPct":  12
+                                  },
+                       "download":  {
+                                        "n":  5,
+                                        "p50":  6101,
+                                        "p95":  10175,
+                                        "min":  5207,
+                                        "max":  10175,
+                                        "stdev":  2450,
+                                        "spreadPct":  67
+                                    },
+                       "throughputKBsP50":  86,
+                       "err":  ""
+                   }
+               ],
+    "egressByPath":  {
+                         "DIRECT":  [
+                                        "107.149.115.70"
+                                    ],
+                         "7897":  [
+                                      "72.245.197.103"
+                                  ],
+                         "11119":  [
+                                       "107.149.115.70"
+                                   ]
+                     },
+    "chainDelta":  [
+                       {
+                           "target":  "cloudflare-trace",
+                           "connectP50_7897":  2,
+                           "connectP50_11119":  2,
+                           "connectDeltaMs":  0,
+                           "appconnectP50_7897":  4715,
+                           "appconnectP50_11119":  1198,
+                           "setupDeltaMs":  3517,
+                           "setupP50_7897":  4713,
+                           "setupP50_11119":  1197,
+                           "note":  "connect is measured to the LOCAL proxy port (milliseconds); the remote handshake of every hop lands in appconnect, so the appconnect delta is the chain cost a new connection pays"
+                       },
+                       {
+                           "target":  "ipify",
+                           "connectP50_7897":  2,
+                           "connectP50_11119":  2,
+                           "connectDeltaMs":  0,
+                           "appconnectP50_7897":  4709,
+                           "appconnectP50_11119":  2988,
+                           "setupDeltaMs":  1721,
+                           "setupP50_7897":  4708,
+                           "setupP50_11119":  2987,
+                           "note":  "connect is measured to the LOCAL proxy port (milliseconds); the remote handshake of every hop lands in appconnect, so the appconnect delta is the chain cost a new connection pays"
+                       },
+                       {
+                           "target":  "baidu",
+                           "connectP50_7897":  2,
+                           "connectP50_11119":  2,
+                           "connectDeltaMs":  0,
+                           "appconnectP50_7897":  217,
+                           "appconnectP50_11119":  298,
+                           "setupDeltaMs":  -81,
+                           "setupP50_7897":  215,
+                           "setupP50_11119":  296,
+                           "note":  "connect is measured to the LOCAL proxy port (milliseconds); the remote handshake of every hop lands in appconnect, so the appconnect delta is the chain cost a new connection pays"
+                       },
+                       {
+                           "target":  "ipinfo-ip",
+                           "connectP50_7897":  1,
+                           "connectP50_11119":  2,
+                           "connectDeltaMs":  -1,
+                           "appconnectP50_7897":  4300,
+                           "appconnectP50_11119":  2767,
+                           "setupDeltaMs":  1533,
+                           "setupP50_7897":  4298,
+                           "setupP50_11119":  2766,
+                           "note":  "connect is measured to the LOCAL proxy port (milliseconds); the remote handshake of every hop lands in appconnect, so the appconnect delta is the chain cost a new connection pays"
+                       },
+                       {
+                           "target":  "github",
+                           "connectP50_7897":  1,
+                           "connectP50_11119":  2,
+                           "connectDeltaMs":  -1,
+                           "appconnectP50_7897":  3796,
+                           "appconnectP50_11119":  1258,
+                           "setupDeltaMs":  2538,
+                           "setupP50_7897":  3794,
+                           "setupP50_11119":  1257,
+                           "note":  "connect is measured to the LOCAL proxy port (milliseconds); the remote handshake of every hop lands in appconnect, so the appconnect delta is the chain cost a new connection pays"
+                       }
+                   ],
+    "extras":  {
+                   "skipped":  false,
+                   "mtu":  {
+                               "interfaceMtu":  {
+                                                    "connected":  [
+                                                                      {
+                                                                          "interfaceIndex":  56,
+                                                                          "alias":  "vEthernet (WSL (Hyper-V firewall))",
+                                                                          "mtu":  1500,
+                                                                          "metric":  5000
+                                                                      },
+                                                                      {
+                                                                          "interfaceIndex":  7,
+                                                                          "alias":  "WLAN",
+                                                                          "mtu":  1500,
+                                                                          "metric":  45
+                                                                      },
+                                                                      {
+                                                                          "interfaceIndex":  12,
+                                                                          "alias":  "utun119",
+                                                                          "mtu":  9000,
+                                                                          "metric":  0
+                                                                      },
+                                                                      {
+                                                                          "interfaceIndex":  1,
+                                                                          "alias":  "Loopback Pseudo-Interface 1",
+                                                                          "mtu":  4294967295,
+                                                                          "metric":  75
+                                                                      }
+                                                                  ],
+                                                    "oversized":  [
+                                                                      {
+                                                                          "interfaceIndex":  12,
+                                                                          "alias":  "utun119",
+                                                                          "mtu":  9000,
+                                                                          "metric":  0
+                                                                      },
+                                                                      {
+                                                                          "interfaceIndex":  1,
+                                                                          "alias":  "Loopback Pseudo-Interface 1",
+                                                                          "mtu":  4294967295,
+                                                                          "metric":  75
+                                                                      }
+                                                                  ],
+                                                    "note":  "an interface MTU above the path MTU only works while PMTUD succeeds; ICMP filtering turns large packets into stalls, not errors"
+                                                },
+                               "probes":  [
+                                              {
+                                                  "address":  "1.1.1.1",
+                                                  "maxDfPayload":  8972,
+                                                  "pathMtuLowerBound":  9000,
+                                                  "verdict":  "PATH_MTU_AT_LEAST_9000",
+                                                  "detail":  [
+                                                                 {
+                                                                     "size":  1400,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  1450,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  1472,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  1500,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  4000,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  8972,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 }
+                                                             ],
+                                                  "note":  "ICMP may be filtered end to end; a missing answer is UNKNOWN, not a pass"
+                                              },
+                                              {
+                                                  "address":  "223.5.5.5",
+                                                  "maxDfPayload":  8972,
+                                                  "pathMtuLowerBound":  9000,
+                                                  "verdict":  "PATH_MTU_AT_LEAST_9000",
+                                                  "detail":  [
+                                                                 {
+                                                                     "size":  1400,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  1450,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  1472,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  1500,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  4000,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 },
+                                                                 {
+                                                                     "size":  8972,
+                                                                     "ok":  true,
+                                                                     "tooBig":  false,
+                                                                     "timeout":  false
+                                                                 }
+                                                             ],
+                                                  "note":  "ICMP may be filtered end to end; a missing answer is UNKNOWN, not a pass"
+                                              }
+                                          ]
+                           },
+                   "dns":  [
+                               {
+                                   "host":  "www.cloudflare.com",
+                                   "samples":  5,
+                                   "p50ms":  3,
+                                   "maxMs":  1789,
+                                   "stdevMs":  798,
+                                   "addresses":  [
+                                                     "104.16.123.96",
+                                                     "104.16.124.96"
+                                                 ],
+                                   "note":  "first query may be the only cold one; later samples are cache hits, so p50 understates a cold lookup"
+                               },
+                               {
+                                   "host":  "api.ipify.org",
+                                   "samples":  5,
+                                   "p50ms":  3,
+                                   "maxMs":  3,
+                                   "stdevMs":  0,
+                                   "addresses":  [
+                                                     "104.26.12.205",
+                                                     "104.26.13.205",
+                                                     "172.67.74.152"
+                                                 ],
+                                   "note":  "first query may be the only cold one; later samples are cache hits, so p50 understates a cold lookup"
+                               },
+                               {
+                                   "host":  "www.baidu.com",
+                                   "samples":  5,
+                                   "p50ms":  3,
+                                   "maxMs":  39,
+                                   "stdevMs":  19,
+                                   "addresses":  [
+                                                     "157.148.69.151",
+                                                     "157.148.69.186"
+                                                 ],
+                                   "note":  "first query may be the only cold one; later samples are cache hits, so p50 understates a cold lookup"
+                               },
+                               {
+                                   "host":  "github.com",
+                                   "samples":  5,
+                                   "p50ms":  4,
+                                   "maxMs":  337,
+                                   "stdevMs":  149,
+                                   "addresses":  [
+                                                     "20.169.109.160"
+                                                 ],
+                                   "note":  "first query may be the only cold one; later samples are cache hits, so p50 understates a cold lookup"
+                               }
+                           ],
+                   "protocol":  [
+                                    {
+                                        "mode":  "http2-vs-http1.1",
+                                        "supported":  false,
+                                        "httpVersion":  "",
+                                        "p50Ms":  null,
+                                        "p95Ms":  null,
+                                        "n":  0,
+                                        "verdict":  "UNKNOWN_CLIENT_HAS_NO_HTTP2",
+                                        "note":  "this curl build has no HTTP2 feature, so no h2 sample exists; a browser speaking h2 to the same origin is NOT measurable with this tool",
+                                        "err":  ""
+                                    }
+                                ],
+                   "chainHttpOnly":  [
+                                         {
+                                             "path":  "7897",
+                                             "samples":  3,
+                                             "connectP50":  2,
+                                             "ttfbP50":  2922,
+                                             "ttfbP95":  4170
+                                         },
+                                         {
+                                             "path":  "11119",
+                                             "samples":  3,
+                                             "connectP50":  1,
+                                             "ttfbP50":  1213,
+                                             "ttfbP95":  1713
+                                         },
+                                         {
+                                             "path":  "DIRECT",
+                                             "samples":  3,
+                                             "connectP50":  26,
+                                             "ttfbP50":  1708,
+                                             "ttfbP95":  3221
+                                         }
+                                     ],
+                   "reuse":  {
+                                 "sameOrigin":  "www.cloudflare.com x2 in one invocation via 7897",
+                                 "httpVersion":  "1.1",
+                                 "n":  3,
+                                 "firstP50Ms":  4292,
+                                 "secondP50Ms":  895,
+                                 "pairTotalP50Ms":  4761,
+                                 "separate2xP50Ms":  11226,
+                                 "savedPerPairMs":  6465,
+                                 "note":  "a browser reuses one connection per origin for many requests, so this pair saving is the per-request benefit already available without any config change"
+                             }
+               },
+    "summary":  {
+                    "pass":  68,
+                    "fail":  7,
+                    "passRate":  91,
+                    "exitCode":  2
+                },
+    "unknowns":  [
+                     "first-hop node (StarSky/magicspeed upstream) internal latency: only its local intake is observable, not its own handshake/RTT decomposition",
+                     "static SOCKS5 server (72.245.197.103) RTT and load: measured only as part of appconnect, never isolated",
+                     "server-side time (origin processing, CDN edge selection, TCP congestion control of the exit)",
+                     "Wi-Fi link quality and the ISP access network beyond the local default route",
+                     "browser-side cost (renderer, extension, QUIC, per-origin connection pool) - this probe is not a browser",
+                     "UDP/QUIC behaviour: not tested here (see webrtc-probe.ps1)",
+                     "packet loss and retransmission (needs packet capture, out of scope for a read-only timing tool)"
+                 ]
+}
